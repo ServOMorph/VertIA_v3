@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.7.0 - 2026-11-21
+
+### Corrigé
+- Accueil : la carte d'un module sans lien (Image) ouvrait `/null` (404) ; elle reste informative (`src/vertia/static/js/accueil.js`).
+
+### Ajouté
+- `scripts/benchmark_texte_methodes.py`, `scripts/benchmark_texte_direct.py`, `_docs/benchmark_texte_methodes.md` : règle d'IA locale mesurée (portail 5,6 s/appel, direct 0,64 s, jeton par appel exclu).
+
 ## v0.6.0 - 2026-11-21
 
 ### Ajouté

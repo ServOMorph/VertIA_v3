@@ -54,6 +54,7 @@ export function initAccueil() {
       for (const module of activity.modules) {
         let href;
         try {
+          if (!module.lien) throw new Error("sans lien");
           const url = new URL(module.lien, location.href);
           if (["http:", "https:"].includes(url.protocol)) href = url.href;
         } catch { /* Un module sans lien reste informatif. */ }
