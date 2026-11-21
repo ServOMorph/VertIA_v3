@@ -70,6 +70,16 @@ class GpuArbiter:
         if erreurs:
             raise erreurs[0]
 
+    async def reserver(self, note, gb=8):
+        if not self.verrou:
+            return
+        async with self.lock:
+            if self.verrou.detenu:
+                return
+            await self.verrou.acquerir(note=note, gb=gb)
+            if self._prolongation is None:
+                self._prolongation = asyncio.create_task(self._prolonger())
+
     async def execute(self, engine, operation, memory_request=None):
         if engine not in self.engines:
             raise ValueError(f'Moteur non disponible : {engine}.')

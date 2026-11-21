@@ -147,6 +147,11 @@ class VerrouGpu:
                 if code != 0:
                     raise self._refus(code)
                 self.detenu = True
+                # Un jeton déjà détenu par une instance précédente n'est pas renouvelé par l'acquisition : le bail restant peut expirer en cours de travail.
+                try:
+                    await self._commande('extend', '--minutes', '45')
+                except (OSError, TimeoutError):
+                    pass
             except BaseException as exc:
                 await self._nettoyer()
                 if isinstance(exc, TimeoutError):

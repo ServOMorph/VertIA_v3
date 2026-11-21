@@ -9,15 +9,16 @@ Validation Edge simulée sur bureau et mobile ; validation sur l’instance util
 
 ## Chat avec modèle déjà résident et VRAM proche du seuil
 Validation automatisée avec modèle simulé ; aucun calcul GPU réel lancé par Codex.
-1. Après préchargement du modèle configuré, avec VRAM au-dessus de 92 % mais au moins 512 Mio et 3 % libres, envoyer un message : réponse attendue si `/api/ps` confirme le même modèle et le même contexte. Tester aussi un résumé. Relever les pics VRAM pendant le calcul.
+1. Après chargement du modèle configuré (ouverture de Discussion), avec VRAM au-dessus de 92 % mais au moins 512 Mio et 3 % libres, envoyer un message : réponse attendue si `/api/ps` confirme le même modèle et le même contexte. Tester aussi un résumé. Relever les pics VRAM pendant le calcul.
 2. Avec une réserve libre inférieure à 512 Mio, vérifier le refus « VRAM presque saturée » avant génération. Ne pas saturer artificiellement une session contenant des travaux à conserver. Vérifier que la limite RAM reste appliquée.
 3. Tester autre modèle, autre contexte et état Ollama inconnu : aucune exception au seuil normal. Décharger/recharger, alterner avec image/musique/vidéo : mêmes protections, exclusivité GPU et échantillon frais. Vérifier l’affichage des PID et VRAM dans Mémoire (compteur CIM `Name`).
 
-## Préchargement du modèle Ollama au démarrage
-Tests avec modèle et moteurs simulés uniquement ; aucun chargement réel lancé par Codex.
-1. Définir un modèle installé dans Accueil et réglages puis redémarrer VertIA : vérifier la tâche `prechargement_ollama`, les états attente/chargement puis le nom du modèle chargé avant tout message. Comparer le délai du premier message et confirmer que le modèle et `num_ctx` correspondent au réglage.
-2. Tester modèle absent et mémoire insuffisante : message explicite, interface utilisable, aucun téléchargement. Pendant le préchargement, envoyer un message et vérifier l’exécution exclusive via la file. Annuler : la libération du GPU doit attendre la fin du chargement puis son déchargement ; aucun moteur suivant avant cette fin.
-3. Tester arrêt de VertIA pendant l’attente/le chargement, redémarrage avec ancienne tâche interrompue (une seule nouvelle tâche), service Ollama disponible après retard, déchargement manuel/inactivité puis image/musique/vidéo. Le modèle ne doit pas se recharger automatiquement après ces déchargements ; il sera rechargé par la demande suivante.
+## Chargement du modèle Ollama à l'ouverture de Discussion
+Modification du 2026-11-21 : plus aucun modèle au démarrage ; l'interface ouverte réserve seulement le jeton GPU, gemma se charge à l'ouverture de la carte Discussion. Tests automatisés avec moteurs simulés uniquement.
+1. Lancer `python run.py`, rester sur l'accueil : `vram_lock.py status` montre le jeton `vertia` (note « portail : interface ouverte »), `ollama ps` est vide, creation_llm en pause.
+2. Ouvrir la carte Discussion : le badge passe à « chargement » puis « chargé : gemma4:12b » (`ollama ps`). Envoyer un message juste après : pas d'attente supplémentaire de chargement.
+3. Revenir à l'accueil, ouvrir Image, lancer une génération : gemma est déchargé avant Qwen (`ollama ps` vide, ComfyUI actif), le jeton reste `vertia`. Retour dans Discussion par l'accueil : gemma se recharge.
+4. Fermer l'onglet : le jeton est rendu environ 30 s plus tard et creation_llm reprend. Modèle absent ou mémoire insuffisante : message explicite, interface utilisable.
 
 ## Ancienne instance encore active sur le port VertIA
 Diagnostic réel du 2026-11-03 : le port 4310 était servi par le PID 37100 lancé le 2026-10-31 ; son OpenAPI n’exposait que les fondations et les nouvelles API renvoyaient 404. Aucun processus arrêté par Codex.
@@ -27,7 +28,7 @@ Diagnostic réel du 2026-11-03 : le port 4310 était servi par le PID 37100 lanc
 ## Démarrage automatique Ollama et badge d’état
 Validation automatisée avec HTTP et processus simulés uniquement ; aucun service ni modèle lancé par Codex.
 Régression Windows du 2026-11-07 : exécutable détecté dans D:\Ollama ; contrôle réel du port fermé : ConnectTimeout à deux secondes, ConnectError après environ 2,04 secondes avec un délai de cinq secondes. Après redémarrage de VertIA corrigé, vérifier que cette situation déclenche le lancement automatique et que le badge devient disponible. Le lancement réel reste à valider par l’utilisateur.
-1. Ollama arrêté et installé : lancer uniquement VertIA, vérifier le démarrage caché d’une seule instance, le badge « démarrage » puis « disponible », l’actualisation automatique des modèles et le préchargement du modèle par défaut avant le premier message. Après déchargement/inactivité, le badge doit revenir à la liste vide.
+1. Ollama arrêté et installé : lancer uniquement VertIA, vérifier le démarrage caché d’une seule instance, le badge « démarrage » puis « disponible », l’actualisation automatique des modèles (aucun modèle chargé avant l'ouverture de Discussion). Après déchargement/inactivité, le badge doit revenir à la liste vide.
 2. Ollama déjà ouvert : vérifier la réutilisation sans seconde instance et sa conservation à l’arrêt de VertIA. Pour le service lancé par VertIA, confirmer au contraire l’arrêt de son arbre à la fermeture ; aucun arrêt global d’autres Ollama/processus.
 3. Tester installation personnalisée via `VERTIA_OLLAMA_EXECUTABLE`, PATH absent et installation Windows standard, exécutable absent, droits d’exécution refusés, port occupé par un autre service, démarrage lent/échoué, `VERTIA_OLLAMA_AUTOSTART=false`. Vérifier une erreur lisible et une interface utilisable. Vérifier l’adresse/port local configuré et l’héritage de `OLLAMA_MODELS` sans nouveau téléchargement.
 4. Vérifier modèles chargés inconnus si `/api/ps` échoue, reprise du badge lorsque le service redevient joignable, état inconnu si VertIA perd sa connexion, affichage sur petit écran et actualisation au retour SSE. Vérifier qu’un diagnostic manuel ne lance rien lui-même, puis l’alternance Ollama → Qwen/ACE/Wan : aucun modèle ne doit être préchargé hors file GPU.
@@ -179,19 +180,6 @@ Branchement essayé sur une playlist de test hors CreaZik (2 pistes générées)
 ## Retouche IA et logo après correctif du 2026-11-19
 1. Lancer `python run.py` (avec rechargement), ouvrir l'Atelier, faire une retouche IA par masque : le résultat revient dans le calque (avant correctif : échec « moteur » en 5 s).
 2. Vérifier que le nouveau logo (arbre-circuit) s'affiche dans l'en-tête et l'onglet, sans cadre rond ni fond blanc.
-
-## Phase 7-bis — GPU réservé tant que l'interface est ouverte
-1. Lancer `python run.py` et laisser l'interface ouverte : `python _orchestration/vram_lock.py status` affiche le détenteur `vertia` (note « portail : ollama ») ; creation_llm est en pause ; le badge indique gemma4:12b chargé.
-2. Laisser l'interface ouverte plus de 5 minutes sans rien faire : le jeton reste à `vertia` (pas de libération sur inactivité).
-3. Recharger la page (F5) : le jeton reste à `vertia`, pas de nouveau préchargement visible.
-4. Fermer l'onglet : environ 30 à 35 s plus tard, le jeton est rendu, `ollama ps` est vide et creation_llm reprend (ligne REPRISE_OK dans le statut).
-5. Rouvrir l'interface : le préchargement repart et le jeton revient à `vertia`.
-
-## Phase 7-bis — Design du chat repris d'IA_V7
-1. Lancer `python run.py`, ouvrir Discussion : colonne de gauche de 280 px (Nouveau chat, Projets), bulles utilisateur à droite en teal et assistant à gauche avec bordure, polices Inter et Space Grotesk, comme dans IA_V7.
-2. Basculer le thème de Windows (clair puis sombre) : le chat et la navigation suivent le thème ; l'en-tête VertIA et les panneaux Fichiers, Mémoire, Outils gardent leur thème vert.
-3. Vérifier les fonctions : cartes d'action, pièces jointes, suggestions `/`, Capture, glisser-déposer et épinglage dans la navigation, Stop, largeur réduite (moins de 900 px).
-4. Signaler ce qui diffère encore d'IA_V7 (par exemple le sélecteur de modèle, resté sous la zone de saisie au lieu de la barre du haut).
 
 ## Phase 7-bis — Retouche dialoguée dans l'Atelier
 1. Portail redémarré avec le code actuel. Ouvrir l'Atelier, importer une image (par exemple `outputs/retouche_essai/source.png`), choisir l'outil « Retouche dialoguée », cliquer Envoyer : la progression s'affiche en secondes (2 à 4 minutes attendues), puis une réponse en français et jusqu'à 4 propositions numérotées avec leurs rectangles sur le canevas.

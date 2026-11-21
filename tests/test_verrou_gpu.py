@@ -76,7 +76,7 @@ async def test_acquisition_concurrente_idempotente_et_commande(processus):
     verrou = VerrouGpu(attente_s=120)
     await asyncio.gather(*(verrou.acquerir('portail : gpu', 3) for _ in range(5)))
     assert verrou.detenu
-    assert processus.commandes() == ['acquire']
+    assert processus.commandes() == ['acquire', 'extend']
     args = processus.appels[0]
     assert args[:4] == (sys.executable, str(verrou.script), 'acquire', 'vertia')
     assert verrou.script == Path(__file__).resolve().parents[1] / '_orchestration/vram_lock.py'
@@ -126,7 +126,7 @@ async def test_reutilisation_inactivite_et_aucune_liberation_pendant_travail(pro
     sortie.set()
     await task
     await arbiter.execute('gpu', AsyncMock())
-    assert processus.commandes() == ['acquire']
+    assert processus.commandes() == ['acquire', 'extend']
     assert arbiter._prolongation is renouvellement
     args = processus.appels[0]
     assert args[args.index('--gb') + 1] == '3'
@@ -143,7 +143,7 @@ async def test_changement_moteur_conserve_jeton_et_liberation_partielle(processu
     arbiter.engines['autre'] = SimpleNamespace(start=AsyncMock(), free=AsyncMock())
     await arbiter.execute('gpu', AsyncMock())
     await arbiter.execute('autre', AsyncMock())
-    assert processus.commandes() == ['acquire']
+    assert processus.commandes() == ['acquire', 'extend']
     assert arbiter.active == 'autre'
     await arbiter.free('gpu')
     assert verrou.detenu
@@ -353,6 +353,8 @@ def test_reglage_env_et_arret_application(settings, processus, monkeypatch):
 def test_prechargement_ollama_coupe_par_variable(monkeypatch):
     from vertia.config import Settings
     monkeypatch.delenv('VERTIA_PRELOAD_OLLAMA', raising=False)
+    assert Settings.from_env().preload_ollama is False
+    monkeypatch.setenv('VERTIA_PRELOAD_OLLAMA', '1')
     assert Settings.from_env().preload_ollama is True
     monkeypatch.setenv('VERTIA_PRELOAD_OLLAMA', '0')
     assert Settings.from_env().preload_ollama is False

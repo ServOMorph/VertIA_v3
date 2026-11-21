@@ -7,6 +7,7 @@ export function initAccueil() {
     document.body.dataset.vue = "discussion";
     home.setAttribute("aria-pressed", "false");
     setPanel("chat", true);
+    api("/ollama/charger", { method: "POST", timeout: 5000 }).catch(() => {});
   }
   home.addEventListener("click", () => {
     document.body.dataset.vue = "accueil";

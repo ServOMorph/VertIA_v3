@@ -2,8 +2,10 @@
 
 Studio d'intelligence artificielle **100 % locale**, pensé pour les personnes qui débutent. On discute avec un assistant qui prépare les demandes (images, musiques, vidéos), on valide, et tout tourne sur son propre ordinateur.
 
-## État actuel (v0.7.0)
-- Accueil : une carte de module sans lien (Image) n'ouvre plus `/null`
+## État actuel (v0.8.0)
+- Page `/image` (carte Image de l'accueil) : texte vers image ou image à partir de 1 à 3 références (mode `edit` de `image.generer`), génération réelle validée le 2026-11-21.
+- Modèles à la demande : plus aucun modèle chargé au démarrage ; l'interface ouverte réserve seulement le jeton GPU, gemma4:12b se charge à l'ouverture de la carte Discussion et se décharge avant toute génération. Chat repris dans la charte verte du portail.
+- Accueil : une carte de module sans lien n'ouvre plus `/null`
 - Phase 7-bis codée, gate benchmark de la retouche dialoguée atteint (`benchmarks/retouche_gate/`), en attente de validation à l'écran : GPU réservé tant que l'interface est ouverte, design du chat repris d'IA_V7, capacité `image.analyser` (dialogue gemma4:12b puis repérage de zones qwen2.5vl) et outil « Retouche dialoguée » de l'Atelier (zones éditables, application zone par zone en calques).
 - Portail (consolidation des projets d'IA locale, `roadmap_portail.md`, phases 1 à 7 faites) : modules découverts dans `modules/`, écran d'accueil par activité, API versionnée `/api/v1`, commande `vertia_gen.py <capacité>` pour les autres sessions (le portail démarre seul et prend le jeton GPU `vertia`), boucle demande / essai / retour avec livraison dans `outbox/`. Capacités : image (génération, retouche par masque), voix, musique, vidéo et chat ; l'Atelier est servi sous `/atelier/` ; `python vertia_gen.py capacites` donne la liste à jour.
 - Atelier (`modules/atelier/`, `python run_atelier.py`, port 4320) : éditeur d'image local type Canva et Photoshop (calques, remplissage de scans, palette, pinceau, texte, formes, export PNG, projets) avec outil Retouche IA par masque ; interface à valider dans un navigateur (`tests_manuels.md`).
@@ -19,7 +21,7 @@ Studio d'intelligence artificielle **100 % locale**, pensé pour les personnes q
 - Vidéo : Wan 2.2 TI2V-5B GGUF, texte ou image jointe vers MP4 muet court, carte modifiable et galerie ; performances et qualité à mesurer sur la machine.
 - Fichiers : copie locale des nouveaux résultats, catalogue par conversation, aperçu image/audio/vidéo, ouverture, téléchargement, dossier Windows et pièces jointes par bouton ou glisser-déposer. Les lecteurs sont testés avec des données simulées.
 - Accueil : guide de première utilisation, diagnostic local sans lancement, chemins et modèle configurables pour le prochain démarrage, récupération de la liste Ollama après indisponibilité.
-- Ollama : service démarré automatiquement avec VertIA (instance existante réutilisée), préchargement du modèle par défaut via la file GPU dès que le service est disponible, badge de chargement puis des modèles chargés. Aucun téléchargement automatique.
+- Ollama : service démarré automatiquement avec VertIA (instance existante réutilisée), modèle par défaut chargé à l'ouverture de Discussion (`POST /api/ollama/charger`, préchargement au démarrage seulement avec `VERTIA_PRELOAD_OLLAMA=1`), badge de chargement puis des modèles chargés. Aucun téléchargement automatique.
 - À venir : voir [roadmap_portail.md](roadmap_portail.md).
 
 ## Démarrer

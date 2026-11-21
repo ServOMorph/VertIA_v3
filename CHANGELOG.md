@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.8.0 - 2026-11-21
+
+### Ajouté
+- Page `/image` (`modules/image/static/`) et lien de la carte Image de l'accueil ; `image.generer` accepte le mode `edit` avec 1 à 3 images de référence de l'inbox ; génération réelle avec référence validée.
+- `ArbitreGpu.reserver` et route `POST /api/ollama/charger` : l'interface ouverte réserve le jeton sans charger de modèle, gemma4:12b se charge à l'ouverture de Discussion.
+- Avertissement `vertia.lag` si la boucle du portail reste bloquée plus de 2 s ; l'étape en échec est nommée dans les erreurs de la page `/image`.
+
+### Modifié
+- Plus de préchargement Ollama au démarrage (`VERTIA_PRELOAD_OLLAMA=1` pour le rétablir).
+- Chat : charte du portail (vert) à la place du design IA_V7, sans suivi du thème Windows (`chat.css`).
+
+### Corrigé
+- Le bail du jeton GPU hérité d'une instance précédente expirait en cours de génération : renouvellement immédiat après l'acquisition (`gpu/verrou.py`).
+
 ## v0.7.0 - 2026-11-21
 
 ### Corrigé

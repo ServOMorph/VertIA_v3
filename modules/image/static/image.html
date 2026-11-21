@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Image · VertIA</title>
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <style>
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); line-height: 1.5; }
+    .page { max-width: 1040px; margin: auto; padding: 24px; }
+    a { color: var(--accent); }
+    h1, h2 { font-family: var(--font-title); line-height: 1.2; }
+    main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 24px; }
+    section { background: var(--card-bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+    form, label { display: grid; gap: 6px; }
+    form { gap: 14px; }
+    input, select, textarea, button { font: inherit; padding: 8px; min-width: 0; color: var(--text);
+      background: var(--surface-strong); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+    textarea { resize: vertical; }
+    .reglages { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    button[type=submit] { background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer; border: 0; }
+    button:disabled { opacity: .6; cursor: progress; }
+    img#resultat { width: 100%; margin-top: 16px; border-radius: var(--radius-sm); }
+    .apercus { display: flex; flex-wrap: wrap; gap: 8px; }
+    .apercus img { height: 72px; border-radius: var(--radius-sm); border: 1px solid var(--line); }
+    [role="status"] { overflow-wrap: anywhere; min-height: 1.5em; color: var(--muted); }
+    :focus-visible { outline: 3px solid var(--accent-2); outline-offset: 3px; }
+    [hidden] { display: none; }
+  </style>
+  <script type="module" src="/modules/image/static/image.js"></script>
+</head>
+<body>
+  <div class="page">
+    <a href="/">Accueil VertIA</a>
+    <h1>Image</h1>
+    <p>Création d’image locale avec Qwen Image via ComfyUI. Les demandes passent par la file GPU de VertIA.</p>
+    <main>
+      <section aria-labelledby="generation-titre">
+        <h2 id="generation-titre">Créer une image</h2>
+        <form id="generation">
+          <label>Description<textarea name="prompt" required maxlength="4000" rows="4"></textarea></label>
+          <label>Mode<select name="mode"><option value="t2i">Texte vers image</option><option value="edit">Image à partir de références</option></select></label>
+          <label id="references-champ" hidden>Images de référence, 1 à 3 (PNG, JPEG ou WebP, 50 Mio maximum chacune)
+            <input type="file" name="references" accept=".png,.jpg,.jpeg,.webp" multiple disabled>
+          </label>
+          <div id="apercus" class="apercus"></div>
+          <label>Négatif<textarea name="negatif" maxlength="2000" rows="2"></textarea></label>
+          <div class="reglages">
+            <label id="largeur-champ">Largeur<input type="number" name="largeur" value="1024" min="256" max="1536" step="32" required></label>
+            <label id="hauteur-champ">Hauteur<input type="number" name="hauteur" value="1024" min="256" max="1536" step="32" required></label>
+            <label>Étapes<input type="number" name="etapes" value="25" min="1" max="30" step="1" required></label>
+            <label>Graine<input type="number" name="seed" value="0" min="0" max="9007199254740991" step="1" required></label>
+          </div>
+          <p id="taille-note" hidden>En mode références, la taille du résultat suit celle de la première image.</p>
+          <button type="submit">Générer l’image</button>
+        </form>
+      </section>
+      <section aria-labelledby="resultat-titre">
+        <h2 id="resultat-titre">Résultat</h2>
+        <p id="generation-statut" role="status" aria-live="polite"></p>
+        <img id="resultat" alt="Image générée" hidden>
+        <p><a id="image-telecharger" hidden>Télécharger le PNG</a></p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

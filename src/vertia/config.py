@@ -46,7 +46,7 @@ class Settings:
     ollama_autostart: bool = True
     resident_vram_reserve_mb: int = 512
     verrou_gpu: bool = True
-    preload_ollama: bool = True
+    preload_ollama: bool = False
     verrou_gpu_attente_s: int = 600
     reserver_gpu_ui: bool = True
 
@@ -74,7 +74,7 @@ class Settings:
             ollama_executable=_env('VERTIA_OLLAMA_EXECUTABLE', ''),
             ollama_autostart=_env('VERTIA_OLLAMA_AUTOSTART', 'true').lower() not in {'0', 'false', 'no'},
             resident_vram_reserve_mb=max(128, int(_env('VERTIA_RESIDENT_VRAM_RESERVE_MB', '512'))),
-            preload_ollama=_env('VERTIA_PRELOAD_OLLAMA', 'true').lower() not in {'0', 'false', 'no'},
+            preload_ollama=_env('VERTIA_PRELOAD_OLLAMA', 'false').lower() in {'1', 'true', 'yes'},
             verrou_gpu=_env('VERTIA_VERROU_GPU', 'true').lower() not in {'0', 'false', 'no'},
             verrou_gpu_attente_s=max(0, int(_env('VERTIA_VERROU_GPU_ATTENTE_S', '600'))),
             reserver_gpu_ui=_env('VERTIA_RESERVER_GPU_UI', 'true').lower() not in {'0', 'false', 'no'},

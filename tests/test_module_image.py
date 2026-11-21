@@ -6,7 +6,10 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
+from io import BytesIO
+
 from fastapi.testclient import TestClient
+from PIL import Image
 import pytest
 
 from test_api_v1 import attendre
@@ -20,6 +23,12 @@ PNG = base64.b64decode(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=')
 
 
+def png_valide():
+    tampon = BytesIO()
+    Image.new('RGB', (64, 48), 'red').save(tampon, format='PNG')
+    return tampon.getvalue()
+
+
 class FauxMoteurImage:
     def __init__(self):
         self.appels = []
@@ -30,6 +39,10 @@ class FauxMoteurImage:
         self.appels.append(dict(params))
         progress(100)
         return {'images': [{'filename': 'factice.png', 'type': 'output'}]}
+
+    async def upload_image(self, data, mime):
+        self.envois = getattr(self, 'envois', []) + [(data, mime)]
+        return f'envoi_{len(self.envois)}.png'
 
     async def preview(self, image, formats=None):
         self.previews.append(image)
@@ -75,7 +88,7 @@ def test_api_image_livraison_et_nouvel_essai(image_api, tmp_path):
     params = dict(prompt='  paysage  ', seed=123, largeur=768, hauteur=512, etapes=12)
     response = client.post('/api/v1/demandes', json=dict(
         session='vertia', capacite='image.generer', params=params))
-    assert response.status_code == 202
+    assert response.status_code == 202, response.text
     demande_id = response.json()['id']
     demande = attendre(client, demande_id)
     cible = tmp_path / 'outbox' / 'vertia' / demande_id / 'essai_1.png'
@@ -89,6 +102,38 @@ def test_api_image_livraison_et_nouvel_essai(image_api, tmp_path):
                        json={'verdict': 'a_refaire'}).status_code == 200
     assert attendre(client, demande_id)['etat'] == 'livre'
     assert len(moteur.appels) == len(moteur.previews) == 2
+
+
+def test_api_image_references(image_api, tmp_path):
+    client, moteur, app = image_api
+    inbox = resoudre_chemins(tmp_path, environ={}).inbox_dir
+    inbox.mkdir(parents=True, exist_ok=True)
+    for nom in ('a.png', 'b.png'):
+        (inbox / nom).write_bytes(png_valide())
+    params = dict(prompt='fusionne', mode='edit', references=['a.png', 'b.png'], seed=5)
+    response = client.post('/api/v1/demandes', json=dict(
+        session='vertia', capacite='image.generer', params=params))
+    assert response.status_code == 202, response.text
+    demande = attendre(client, response.json()['id'])
+    assert demande['etat'] == 'livre'
+    assert len(moteur.envois) == 2
+    assert moteur.appels[0]['mode'] == 'edit'
+    assert moteur.appels[0]['references'] == ['envoi_1.png', 'envoi_2.png']
+
+
+@pytest.mark.parametrize('references', [
+    ['absent.png'], ['../x.png'], ['a.png', 'a.png'], ['a.png'] * 4, [1], [],
+])
+def test_api_image_references_refusees(image_api, tmp_path, references):
+    client, moteur, _ = image_api
+    inbox = resoudre_chemins(tmp_path, environ={}).inbox_dir
+    inbox.mkdir(parents=True, exist_ok=True)
+    (inbox / 'a.png').write_bytes(png_valide())
+    response = client.post('/api/v1/demandes', json=dict(
+        session='vertia', capacite='image.generer',
+        params=dict(prompt='x', mode='edit', references=references)))
+    assert response.status_code == 422
+    assert not moteur.appels and not getattr(moteur, 'envois', [])
 
 
 @pytest.mark.parametrize('params', [

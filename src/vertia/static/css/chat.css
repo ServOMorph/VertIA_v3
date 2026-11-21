@@ -1,29 +1,29 @@
 .app-layout,
 [data-panel="chat"],
 .navigation {
-  --v7-primary: rgb(165, 201, 202);
-  --v7-primary-dark: rgb(125, 161, 162);
-  --v7-primary-light: rgb(185, 221, 222);
-  --v7-primary-alpha: rgba(165, 201, 202, 0.1);
-  --v7-dark: #000000;
-  --v7-text: #1a1a1a;
-  --v7-text-light: #2d2d2d;
-  --v7-text-muted: #404040;
-  --v7-bg: #ffffff;
-  --v7-bg-alt: #f7fafc;
-  --v7-bg-dark: #edf2f7;
-  --v7-success: #48bb78;
-  --v7-error: #f56565;
-  --v7-warning: #ed8936;
-  --v7-font-main: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --v7-font-display: "Space Grotesk", "Inter", sans-serif;
-  --v7-radius-sm: 0.25rem;
-  --v7-radius-md: 0.5rem;
-  --v7-radius-lg: 0.75rem;
-  --v7-radius-xl: 1rem;
-  --v7-radius-full: 9999px;
-  --v7-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --v7-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --v7-primary: var(--accent);
+  --v7-primary-dark: var(--accent-2);
+  --v7-primary-light: rgb(155 255 122 / .28);
+  --v7-primary-alpha: var(--soft);
+  --v7-dark: var(--on-accent);
+  --v7-text: var(--text);
+  --v7-text-light: var(--text);
+  --v7-text-muted: var(--muted);
+  --v7-bg: var(--surface-strong);
+  --v7-bg-alt: var(--surface);
+  --v7-bg-dark: var(--line);
+  --v7-success: var(--accent);
+  --v7-error: #e5533d;
+  --v7-warning: var(--amber);
+  --v7-font-main: var(--font-body);
+  --v7-font-display: var(--font-title);
+  --v7-radius-sm: var(--radius-sm);
+  --v7-radius-md: var(--radius-sm);
+  --v7-radius-lg: var(--radius);
+  --v7-radius-xl: var(--radius);
+  --v7-radius-full: var(--radius-pill);
+  --v7-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --v7-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
   --v7-space-xs: 0.25rem;
   --v7-space-sm: 0.5rem;
   --v7-space-md: 1rem;
@@ -31,27 +31,6 @@
   --v7-space-xl: 2rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  .app-layout,
-  [data-panel="chat"],
-  .navigation {
-    --v7-dark: #f7fafc;
-    --v7-text: #e2e8f0;
-    --v7-text-light: #cbd5e0;
-    --v7-text-muted: #a0aec0;
-    --v7-bg: #1a202c;
-    --v7-bg-alt: #2d3748;
-    --v7-bg-dark: #4a5568;
-  }
-}
-
-[data-panel="chat"],
-.navigation { color-scheme: light; }
-
-@media (prefers-color-scheme: dark) {
-  [data-panel="chat"],
-  .navigation { color-scheme: dark; }
-}
 
 .app-layout {
   grid-template-columns: 280px minmax(0, 1fr);
@@ -861,8 +840,8 @@
 
 .capture-rectangle {
   position: absolute;
-  border: 2px solid rgb(165, 201, 202);
-  background: rgba(165, 201, 202, 0.12);
+  border: 2px solid var(--accent);
+  background: rgb(155 255 122 / .12);
   pointer-events: none;
   display: none;
 }
@@ -876,19 +855,15 @@
   flex-wrap: wrap;
   gap: 0.6rem;
   padding: 0.8rem;
-  background: #ffffff;
-  color: #1a1a1a;
+  background: var(--surface-strong);
+  color: var(--text);
   cursor: default;
-  border: 1px solid #edf2f7;
+  border: 1px solid var(--line);
   border-radius: 0.5rem;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 }
 
 .capture-controls button { padding: 0.4rem 0.7rem; }
-
-@media (prefers-color-scheme: dark) {
-  .capture-controls { background: #1a202c; color: #e2e8f0; border-color: #4a5568; }
-}
 
 @media (max-width: 60rem) {
   .app-layout {

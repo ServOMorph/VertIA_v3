@@ -31,3 +31,8 @@ def musique():
 @router.get('/video')
 def video():
     return FileResponse(ROOT / 'modules/video/static/video.html', media_type='text/html')
+
+
+@router.get('/image')
+def image():
+    return FileResponse(ROOT / 'modules/image/static/image.html', media_type='text/html')

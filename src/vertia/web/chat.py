@@ -71,6 +71,12 @@ async def ollama_state(svc=Depends(services)):
     return svc.ollama_service.state
 
 
+@router.post('/ollama/charger', status_code=202)
+async def ollama_load(svc=Depends(services)):
+    svc.ollama_preload.start()
+    return svc.ollama_service.state
+
+
 @router.get('/dossiers')
 async def folders(svc=Depends(services)):
     return svc.chat.repository.folders()

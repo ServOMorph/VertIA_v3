@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -63,7 +64,12 @@ class Services:
     reservation: ReservationUi | None = None
 
     async def watch_resources(self):
+        from logging import getLogger
+        attendu = time.monotonic()
         while True:
+            retard = time.monotonic() - attendu
+            if retard > 2:
+                getLogger('vertia.lag').warning('Boucle du portail bloquée pendant %.1f s.', retard)
             try:
                 if self.reservation is None or await self.reservation.tick():
                     await self.arbiter.release_idle()
@@ -71,6 +77,7 @@ class Services:
                 self.events.publish('ressources.maj', state)
             except Exception:
                 self.events.publish('ressources.erreur', {'erreur': 'Mesure ou libération mémoire indisponible. Réessayez depuis le panneau Mémoire.'})
+            attendu = time.monotonic() + 5
             await asyncio.sleep(5)
 
 
@@ -171,6 +178,7 @@ def create_app(settings: Settings | None = None, overrides: dict | None = None) 
     app.mount('/modules/voix/static', StaticFiles(directory=ROOT / 'modules/voix/static'), name='voix_static')
     app.mount('/modules/musique/static', StaticFiles(directory=ROOT / 'modules/musique/static'), name='musique_static')
     app.mount('/modules/video/static', StaticFiles(directory=ROOT / 'modules/video/static'), name='video_static')
+    app.mount('/modules/image/static', StaticFiles(directory=ROOT / 'modules/image/static'), name='image_static')
     app.include_router(pages.router)
     app.include_router(system.router, prefix="/api")
     app.include_router(setup.router, prefix="/api")

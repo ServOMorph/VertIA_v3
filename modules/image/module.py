@@ -23,4 +23,4 @@ def sante():
 MODULE = Module(nom='image', activite='image', titre='Image', version='0.1.0',
                 capacites=['image.generer', 'image.retoucher', 'image.analyser'],
                 outils={'generer': OutilImage, 'retoucher': OutilRetouche, 'analyser': OutilAnalyse},
-                moteurs={}, besoins={}, poids=POIDS, sante=sante)
+                moteurs={}, besoins={}, poids=POIDS, sante=sante, lien='/image')

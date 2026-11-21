@@ -165,6 +165,17 @@ def test_lifespan_supervises_service_and_exposes_status(settings):
     manager.close.assert_awaited_once()
 
 
+def test_chargement_du_modele_seulement_sur_demande(settings):
+    manager = SimpleNamespace(start_background=Mock(), close=AsyncMock(),
+                              state={'etat': 'pret', 'modeles_charges': None, 'revision': 0})
+    app = create_app(settings, overrides={'ollama_service': manager})
+    app.state.services.ollama_preload = SimpleNamespace(start=Mock(), close=AsyncMock())
+    with TestClient(app) as client:
+        app.state.services.ollama_preload.start.assert_not_called()
+        assert client.post('/api/ollama/charger').status_code == 202
+        app.state.services.ollama_preload.start.assert_called_once()
+
+
 @pytest.mark.asyncio
 async def test_windows_connection_refusal_is_detected_before_connect_timeout(tmp_path):
     executable = tmp_path / 'ollama.exe'
