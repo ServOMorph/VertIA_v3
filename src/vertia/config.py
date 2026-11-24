@@ -49,6 +49,8 @@ class Settings:
     preload_ollama: bool = False
     verrou_gpu_attente_s: int = 600
     reserver_gpu_ui: bool = True
+    ram_attente_s: int = 180
+    reessais_auto: int = 5
 
     @classmethod
     def from_env(cls, **overrides: object) -> "Settings":
@@ -78,6 +80,8 @@ class Settings:
             verrou_gpu=_env('VERTIA_VERROU_GPU', 'true').lower() not in {'0', 'false', 'no'},
             verrou_gpu_attente_s=max(0, int(_env('VERTIA_VERROU_GPU_ATTENTE_S', '600'))),
             reserver_gpu_ui=_env('VERTIA_RESERVER_GPU_UI', 'true').lower() not in {'0', 'false', 'no'},
+            ram_attente_s=max(0, int(_env('VERTIA_RAM_ATTENTE_S', '180'))),
+            reessais_auto=max(0, int(_env('VERTIA_REESSAIS_AUTO', '5'))),
         )
         config_path = Path(overrides.get("local_config", settings.local_config))
         if config_path.is_file():

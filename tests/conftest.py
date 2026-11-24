@@ -26,6 +26,8 @@ def settings(tmp_path, monkeypatch):
     monkeypatch.setattr(ResourceMonitor, '_hardware', lambda self: dict(
         gpus=[dict(used_mb=100, total_mb=8000, percent=1.25)],
         ram=dict(used_mb=1000, total_mb=48000, percent=2.1), processes=[], warnings=[]))
+    monkeypatch.setenv('VERTIA_RAM_ATTENTE_S', '0')
+    monkeypatch.setenv('VERTIA_REESSAIS_AUTO', '0')
     return Settings.from_env(
         data_dir=tmp_path / "data",
         database=tmp_path / "data" / "vertia.db",

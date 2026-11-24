@@ -117,3 +117,19 @@ async def test_external_comfy_without_gpu_measurement_refuses_handoff(tmp_path, 
         await engine.free()
     assert engine.process is None
     await engine.close()
+
+
+@pytest.mark.asyncio
+async def test_reessayer_connexion_tolere_une_coupure_courte(tmp_path):
+    engine = ComfyQwenEngine(tmp_path, 1, client=SimpleNamespace(aclose=AsyncMock()))
+    appel = AsyncMock(side_effect=[httpx.ConnectTimeout(''), httpx.ReadTimeout(''), 'ok'])
+    assert await engine.reessayer_connexion(appel, duree=5, pause=0) == 'ok'
+    assert appel.await_count == 3
+
+
+@pytest.mark.asyncio
+async def test_reessayer_connexion_abandonne_apres_le_delai(tmp_path):
+    engine = ComfyQwenEngine(tmp_path, 1, client=SimpleNamespace(aclose=AsyncMock()))
+    appel = AsyncMock(side_effect=httpx.ConnectTimeout(''))
+    with pytest.raises(httpx.ConnectTimeout):
+        await engine.reessayer_connexion(appel, duree=0.05, pause=0.01)

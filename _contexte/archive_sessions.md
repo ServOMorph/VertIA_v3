@@ -1,0 +1,22 @@
+# Session du 2026-11-21 (soir)
+
+## Décisions prises
+- Plus de préchargement Ollama au démarrage ; l'interface ouverte réserve le jeton GPU sans modèle, gemma4:12b se charge à l'ouverture de Discussion et se décharge avant toute génération (arbitre GPU).
+- Chat dans la charte verte du portail, sans suivi du thème Windows (remplace le design IA_V7 validé le matin).
+- Page `/image` pour le module Image (génération par références incluse).
+
+## Livrables produits ou modifiés
+- `src/vertia/static/css/chat.css`, `accueil.js`, `gpu/reservation.py`, `jobs/arbiter.py`, `web/chat.py`, `config.py` : modèles à la demande et charte.
+- `modules/image/outil.py`, `module.py`, `static/image.html`, `static/image.js`, `web/pages.py`, `app.py` : page `/image`, mode `edit` de `image.generer`, avertissement `vertia.lag`.
+- `src/vertia/gpu/verrou.py` : bail du jeton renouvelé dès l'acquisition.
+- Tests : `test_module_image.py`, `test_reservation_ui.py`, `test_ollama_service.py`, `test_verrou_gpu.py` ; `tests_manuels.md` (sections GPU réservé et design du chat validées et supprimées, section de chargement à l'ouverture de Discussion ajoutée).
+
+## Hypothèses validées / invalidées
+- VALIDE : GPU réservé tant que l'interface est ouverte (5 étapes constatées par l'utilisateur) ; design du chat ; génération d'image avec référence depuis `/image` (demande d067c5ff… livrée en 6 min).
+- EN ATTENTE : cause du blocage intermittent du portail (hypothèse non vérifiée : charge de la machine pendant l'entraînement) ; chargement de gemma à l'ouverture de Discussion et déchargement avant Qwen, jamais constatés en réel (tests simulés seulement) ; 1080 tests verts avant `image.js` et `vertia.lag` (sous-ensemble relancé).
+
+## Prochaine étape exacte
+Au PC : dérouler `tests_manuels.md` (chargement à l'ouverture de Discussion, retouche dialoguée, retouche IA et logo, références du gate), puis `/compact` et clôture de la phase 7-bis.
+
+## Question bloquante pour la session suivante
+Aucune.

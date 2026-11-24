@@ -212,7 +212,8 @@ def test_boucle_demandes_et_page(video_api):
     capacites = {c['capacite']: c['module'] for c in client.get('/api/v1/capacites').json()}
     assert capacites['video.generer'] == 'video' and capacites['musique.generer'] == 'musique'
     page = client.get('/video')
-    assert page.status_code == 200 and '<video' in page.text
+    assert page.status_code == 200 and 'id="resultats"' in page.text and 'id="file-lancer"' in page.text
+    assert 'createElement(video ? "video" : "img")' in client.get('/modules/image/static/file.js').text
     assert 'environ 1 h par clip de 81 images' in page.text
     assert 'video.generer' in client.get('/modules/video/static/video.js').text
     assert client.get('/musique').status_code == 200

@@ -2,7 +2,8 @@
 
 Studio d'intelligence artificielle **100 % locale**, pensé pour les personnes qui débutent. On discute avec un assistant qui prépare les demandes (images, musiques, vidéos), on valide, et tout tourne sur son propre ordinateur.
 
-## État actuel (v0.8.0)
+## État actuel (v0.9.0)
+- File de générations commune sur `/image` et `/video` (images avant vidéos, annulation, progression), nouvelles tentatives automatiques et garde mémoire corrigée pour de longs runs ; pour plusieurs jours sans intervention, lancer `python run.py --no-reload` (la file ne survit pas à un redémarrage du portail). Le veilleur relance l'entraînement de creation_llm après les générations.
 - Page `/image` (carte Image de l'accueil) : texte vers image ou image à partir de 1 à 3 références (mode `edit` de `image.generer`), génération réelle validée le 2026-11-21.
 - Modèles à la demande : plus aucun modèle chargé au démarrage ; l'interface ouverte réserve seulement le jeton GPU, gemma4:12b se charge à l'ouverture de la carte Discussion et se décharge avant toute génération. Chat repris dans la charte verte du portail.
 - Accueil : une carte de module sans lien n'ouvre plus `/null`

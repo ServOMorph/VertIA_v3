@@ -93,19 +93,26 @@ class MemoryRefused(RuntimeError):
 
 
 class MemoryGuard:
-    def __init__(self, monitor, vram_limit, ram_limit, resident_reserve_mb=512):
+    def __init__(self, monitor, vram_limit, ram_limit, resident_reserve_mb=512, ram_wait_s=0, ram_poll_s=5):
         if not 1 <= vram_limit <= 100 or not 1 <= ram_limit <= 100:
             raise ValueError('Les seuils mémoire doivent être compris entre 1 et 100 %.')
         self.monitor, self.vram_limit, self.ram_limit = monitor, vram_limit, ram_limit
         if resident_reserve_mb < 128:
             raise ValueError('La réserve VRAM doit être au moins de 128 Mio.')
         self.resident_reserve_mb = resident_reserve_mb
+        self.ram_wait_s, self.ram_poll_s = ram_wait_s, ram_poll_s
 
-    async def check(self, needs=None, *, reuse=None):
+    async def check(self, needs=None, *, reuse=None, residant=False):
         state = await self.monitor.sample()
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + self.ram_wait_s
+        while (not residant and state['ram'] is not None and state['ram']['percent'] >= self.ram_limit
+               and loop.time() < deadline):
+            await asyncio.sleep(self.ram_poll_s)
+            state = await self.monitor.sample()
         if state['ram'] is None:
             raise MemoryRefused('Mémoire RAM non mesurable : tâche refusée. Réessayez après vérification du système.')
-        if state['ram']['percent'] >= self.ram_limit:
+        if not residant and state['ram']['percent'] >= self.ram_limit:
             raise MemoryRefused(f"RAM à {state['ram']['percent']:.0f} % (limite {self.ram_limit} %). Fermez des applications puis réessayez.")
         resident = reuse is not None and reuse(state)
         if resident:

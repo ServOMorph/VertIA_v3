@@ -227,6 +227,17 @@ class ComfyQwenEngine(ProcessOwner):
                     return
                 await asyncio.sleep(.2)
 
+    async def reessayer_connexion(self, appel, duree=120, pause=2):
+        # ComfyUI cesse de répondre quelques secondes pendant le chargement d'un gros modèle.
+        fin = time.monotonic() + duree
+        while True:
+            try:
+                return await appel()
+            except (httpx.ConnectTimeout, httpx.ReadTimeout, httpx.PoolTimeout):
+                if time.monotonic() >= fin:
+                    raise
+                await asyncio.sleep(pause)
+
     async def generate(self, params, progress):
         return await self.generate_graph(build_graph(params), progress)
 
@@ -237,7 +248,8 @@ class ComfyQwenEngine(ProcessOwner):
         try:
             async with self.websocket(f'ws://127.0.0.1:{self.port}/ws?clientId={client_id}', open_timeout=10) as ws:
                 prompt_id = self.prompt_id = str(uuid4())
-                response = await self.client.post('/prompt', json={'prompt': graph, 'client_id': client_id, 'prompt_id': prompt_id})
+                response = await self.reessayer_connexion(
+                    lambda: self.client.post('/prompt', json={'prompt': graph, 'client_id': client_id, 'prompt_id': prompt_id}))
                 response.raise_for_status()
                 if response.json().get('prompt_id') != prompt_id:
                     raise EngineError('ComfyUI n’a pas conservé l’identifiant de tâche ; version incompatible.')
@@ -255,7 +267,7 @@ class ComfyQwenEngine(ProcessOwner):
                                 raise EngineError('Génération interrompue ou en erreur. Consultez ComfyUI.')
                             if event['type'] == 'progress' and data.get('max', 0) > 0:
                                 progress(min(95, 100 * data['value'] / data['max']))
-                    history = await self.client.get(f'/history/{prompt_id}')
+                    history = await self.reessayer_connexion(lambda: self.client.get(f'/history/{prompt_id}'))
                     history.raise_for_status()
                     record = history.json().get(prompt_id)
                     if record:

@@ -25,11 +25,31 @@ def test_available_port_keeps_normal_startup(monkeypatch):
     monkeypatch.setattr(run.sys, 'argv', ['run.py', '--no-browser', '--no-reload'])
     monkeypatch.setattr(run.Settings, 'from_env', lambda: SimpleNamespace(host='127.0.0.1', port=4310, url='http://127.0.0.1:4310'))
     monkeypatch.setattr(run, 'port_in_use', lambda *args: False)
-    server = Mock()
+    server, veilleur = Mock(), Mock()
     monkeypatch.setattr(run.uvicorn, 'run', server)
+    monkeypatch.setattr(run, 'lancer_veilleur', veilleur)
     run.main()
     assert server.call_args.kwargs['port'] == 4310
     assert server.call_args.kwargs['reload'] is False
+    veilleur.assert_called_once()
+
+
+def test_veilleur_lance_en_processus_detache(monkeypatch):
+    monkeypatch.delenv('VERTIA_SANS_VEILLEUR', raising=False)
+    popen = Mock()
+    monkeypatch.setattr(run.subprocess, 'Popen', popen)
+    run.lancer_veilleur()
+    commande = popen.call_args.args[0]
+    assert commande[-1].endswith('veilleur_reprise.py')
+    assert popen.call_args.kwargs['stdin'] is run.subprocess.DEVNULL
+
+
+def test_veilleur_desactivable(monkeypatch):
+    monkeypatch.setenv('VERTIA_SANS_VEILLEUR', '1')
+    popen = Mock()
+    monkeypatch.setattr(run.subprocess, 'Popen', popen)
+    run.lancer_veilleur()
+    popen.assert_not_called()
 
 
 def test_port_check_handles_connection_refused(monkeypatch):

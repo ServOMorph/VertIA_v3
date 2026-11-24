@@ -16,12 +16,21 @@
     textarea { resize: vertical; }
     .reglages { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     button { cursor: pointer; }
-    video { width: 100%; margin-top: 16px; }
+    .boutons { display: flex; flex-wrap: wrap; gap: 10px; }
+    .boutons button { flex: 1 1 auto; }
+    .file { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+    .file li { display: flex; gap: 10px; align-items: center; justify-content: space-between; overflow-wrap: anywhere;
+      border: 1px solid #888; border-radius: 8px; padding: 8px; }
+    .resultats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; margin: 16px 0; }
+    figure.resultat { margin: 0; display: grid; gap: 6px; align-content: start; }
+    figure.resultat video, figure.resultat img { width: 100%; }
+    figcaption { overflow-wrap: anywhere; }
     [role="status"] { overflow-wrap: anywhere; min-height: 1.5em; }
     :focus-visible { outline: 3px solid #758eff; outline-offset: 3px; }
     [hidden] { display: none; }
+    progress { width: 100%; }
   </style>
-  <script type="module" src="/modules/video/static/video.js"></script>
+  <script type="module" src="/modules/video/static/video.js?v=5"></script>
 </head>
 <body>
   <a href="/">Accueil VertIA</a>
@@ -37,20 +46,37 @@
         <label id="image-champ" hidden>Image initiale (PNG, JPEG ou WebP, 50 Mio maximum)<input type="file" name="image" accept=".png,.jpg,.jpeg,.webp" disabled></label>
         <label>Négatif<textarea name="negatif" maxlength="2000" rows="3"></textarea></label>
         <div class="reglages">
-          <label>Graine<input type="number" name="seed" value="0" min="0" max="2147483647" step="1" required></label>
+          <label>Graine de départ<input type="number" name="seed" value="0" min="0" max="2147483647" step="1" required></label>
+          <label>Nombre de vidéos<input type="number" name="nombre" value="1" min="1" step="1" required></label>
           <label>Nombre d’images<input type="number" name="images" value="81" min="17" max="81" step="4" required></label>
           <label>Résolution<select name="resolution"><option value="832x480">832 × 480</option><option value="480x832">480 × 832</option></select></label>
           <label>Étapes (facultatif)<input type="number" name="etapes" min="1" max="50" step="1"></label>
         </div>
-        <button type="submit">Générer la vidéo</button>
+        <p>Avec plusieurs vidéos, la graine augmente de 1 à chaque vidéo ; elles sont créées l’une après l’autre (environ 1 h chacune).</p>
+        <div class="boutons">
+          <button type="submit">Générer maintenant</button>
+          <button type="button" id="mettre-en-file">Mettre en file d’attente</button>
+        </div>
       </form>
+    </section>
+    <section aria-labelledby="file-titre">
+      <h2 id="file-titre">File d’attente</h2>
+      <p>Cette file est commune aux images et aux vidéos : préparez plusieurs générations (ici ou sur la page Image), puis lancez-les toutes d’un coup. Elles s’exécutent l’une après l’autre, toutes les images d’abord puis toutes les vidéos (pour éviter de changer de moteur), même si vous fermez cette page.</p>
+      <p id="file-vide">Aucune génération préparée.</p>
+      <ul id="file-liste" class="file"></ul>
+      <div class="boutons">
+        <button type="button" id="file-lancer" disabled>Lancer la file</button>
+        <button type="button" id="file-vider" disabled>Vider la file</button>
+      </div>
     </section>
     <section aria-labelledby="resultat-titre">
       <h2 id="resultat-titre">Résultat</h2>
+      <p id="version-page"><small>Script non chargé : rechargez avec Ctrl+F5.</small></p>
       <p id="generation-statut" role="status" aria-live="polite"></p>
-      <video id="video" controls hidden></video>
-      <p><a id="video-telecharger" hidden>Télécharger le MP4</a></p>
-      <p><a id="metadata-telecharger" hidden>Télécharger les métadonnées</a></p>
+      <progress id="progression-globale" max="100" value="0" hidden aria-label="Progression de l’ensemble des générations"></progress>
+      <button type="button" id="annuler-tout" hidden>Annuler toutes les générations en cours ou en attente</button>
+      <div id="resultats" class="resultats"></div>
+      <button type="button" id="historique-effacer" hidden>Effacer les résultats affichés</button>
     </section>
   </main>
 </body>

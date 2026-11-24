@@ -192,3 +192,8 @@ Branchement essayé sur une playlist de test hors CreaZik (2 pistes générées)
 ## Références du gate de la retouche dialoguée
 Gate atteint le 2026-11-20 (21/24 zones IoU >= 0,5, JSON 6/6, `benchmarks/retouche_gate/resultats.json`), mais les 24 zones de référence ont été tracées par Claude.
 1. Ouvrir les 6 images de `benchmarks/retouche_gate/images/` et vérifier que chaque boîte de `references.json` encadre bien l'objet nommé (format [x1, y1, x2, y2] en pixels). Corriger les boîtes fausses puis relancer `scripts/benchmark_retouche_gate.py`.
+
+## Veilleur de reprise de creation_llm (2026-11-22)
+1. Lancer une file de générations, fermer l'accueil et le chat VertIA. Après la dernière génération (+5 min de libération du jeton, +3 min de stabilité), `_orchestration/state/reprise.log` contient « veilleur : portail inactif et jeton libre, relance de creation_llm » et un processus `run_369m.py` tourne ; `checkpoints_369m/log.csv` reprend après le pas 54349.
+2. Relancer une génération pendant l'entraînement : il se met en pause, la génération passe, puis le veilleur relance l'entraînement.
+3. Redémarrer le portail (`run.py`) : un seul veilleur actif (`_orchestration/state/veilleur.pid`).

@@ -59,6 +59,8 @@ class MoteurNul:
 
 
 class DemandesService:
+    delais_reessai = (60, 120, 300, 600, 900)
+
     def __init__(self, db, jobs, registre, settings, chemins):
         self.repository = DemandesRepository(db)
         self.jobs, self.registre = jobs, registre
@@ -67,6 +69,9 @@ class DemandesService:
         self.outils = {}
         self.tasks = {}
         self.locks = {}
+        self.reessais = {}
+        self.en_pause = set()
+        self.max_reessais = getattr(settings, 'reessais_auto', 0)
         for module in registre.modules():
             try:
                 for nom, factory in module.moteurs.items():
@@ -140,12 +145,16 @@ class DemandesService:
         self._lancer(demande_id)
         return demande_id
 
-    def _lancer(self, demande_id, motif=''):
+    def _lancer(self, demande_id, motif='', reessai=False):
         demande = self.get(demande_id)
         outil, module = self.outils[demande['capacite']]
         if not outil.moteur:
             self.jobs.arbiter.engines.setdefault('sans_gpu', MoteurNul())
-        numero = self.repository.add_essai(demande_id, demande['params'], module, motif)
+        if reessai and demande['essais']:
+            numero = demande['essais'][-1]['numero']
+            self.repository.essai(demande_id, numero, etat='attente')
+        else:
+            numero = self.repository.add_essai(demande_id, demande['params'], module, motif)
 
         async def operation():
             self._etat(demande_id, 'actif')
@@ -193,6 +202,19 @@ class DemandesService:
                 if getattr(exc, 'motif_code', None) == 'pause':
                     code = 'pause'
                 self.repository.essai(demande_id, numero, etat='echec')
+                fait = self.reessais.get(demande_id, 0)
+                if code in ('gpu_occupe', 'moteur') and fait < self.max_reessais:
+                    delai = self.delais_reessai[min(fait, len(self.delais_reessai) - 1)]
+                    self.reessais[demande_id] = fait + 1
+                    self._etat(demande_id, 'attente', motif_code=code,
+                               erreur=f'Nouvelle tentative dans {delai} s : {str(exc) or repr(exc)}')
+                    self.en_pause.add(demande_id)
+                    try:
+                        await asyncio.sleep(delai)
+                    finally:
+                        self.en_pause.discard(demande_id)
+                    self._lancer(demande_id, reessai=True)
+                    return
                 self._etat(demande_id, 'echec', motif_code=code, erreur=str(exc) or repr(exc))
             finally:
                 self.jobs.waiters.pop(job_id, None)
@@ -237,9 +259,14 @@ class DemandesService:
         if demande['essais']:
             await self.jobs.cancel(demande['essais'][-1]['job_id'])
         if task := self.tasks.get(demande_id):
-            await task
+            if demande_id in self.en_pause:
+                task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
         self._etat(demande_id, 'annule')
         return self.get(demande_id)
 
     async def close(self):
+        for demande_id in list(self.en_pause):
+            if task := self.tasks.get(demande_id):
+                task.cancel()
         await asyncio.gather(*self.tasks.values(), return_exceptions=True)

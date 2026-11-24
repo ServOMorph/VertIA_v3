@@ -179,6 +179,8 @@ Source unique des actions depuis le 2026-11-20 (signals et backlog y renvoient).
 9. Licence Qwen Research de Qwen-Image 2.1 à lire avant tout usage commercial.
 10. Benchmark agents : tâches plus discriminantes, T1 OpenCode rejoué avec contrôle des fichiers.
 11. 9 dépôts avec travail non poussé : traité en phase 12 (archivage avant suppression).
+12. 51 dossiers `.tmp_*` et `.codex-test-*` à la racine (créés par Codex, suppression refusée sans terminal administrateur) à supprimer ; sort de `.tmp_bench` à décider (2026-11-24).
+13. File de demandes non persistante au redémarrage du portail (2026-11-24) : décider de rejouer les demandes interrompues au démarrage ou d'imposer `python run.py --no-reload` pour les longs runs ; `tests/test_engine_lifecycle.py` dépend de l'ordre de collecte (`test_tools` d'abord).
 
 ## Phases 8 (modélisation 3D), 9 (animation 3D) et 10 (WorldModel) [ABANDONNÉ]
 - Décision utilisateur du 2026-11-20 : creation_3d et WorldModel arrêtés, les résultats montrant qu'aucun outil local n'est assez performant pour la machine (RTX 4060 8 Go). Aucune migration ; les projets sont traités en phase 12.

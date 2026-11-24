@@ -98,7 +98,8 @@ def build_services(settings: Settings, overrides: dict | None = None) -> Service
     if verrou is None and settings.verrou_gpu:
         verrou = VerrouGpu(settings.verrou_gpu_attente_s)
     arbiter = GpuArbiter(engines, MemoryGuard(monitor, settings.vram_limit_percent, settings.ram_limit_percent,
-                                          settings.resident_vram_reserve_mb), settings.engine_idle_seconds, verrou)
+                                          settings.resident_vram_reserve_mb, ram_wait_s=settings.ram_attente_s),
+                         settings.engine_idle_seconds, verrou)
     jobs = JobQueue(db, arbiter, events)
     ollama_preload = OllamaPreload(ollama_service, ollama, jobs, settings.default_model)
     for kind, handler in (overrides or {}).get('job_handlers', {}).items():

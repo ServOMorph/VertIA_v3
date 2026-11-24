@@ -246,6 +246,7 @@ def test_headless_sans_navigateur_ni_reload(monkeypatch):
     uvicorn_run, thread = Mock(), Mock()
     monkeypatch.setattr(run.uvicorn, 'run', uvicorn_run)
     monkeypatch.setattr(run.threading, 'Thread', thread)
+    monkeypatch.setattr(run, 'lancer_veilleur', Mock())
     run.main()
     thread.assert_not_called()
     assert uvicorn_run.call_args.kwargs['reload'] is False

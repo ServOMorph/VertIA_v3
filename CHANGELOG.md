@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.9.0 - 2026-11-24
+
+### Ajouté
+- File de générations commune `/image` et `/video` (`modules/image/static/file.js`) : images avant vidéos, nombre illimité par description, annulation par génération et globale, progression estimée.
+- `_orchestration/veilleur_reprise.py` (lancé par `run.py`) : relance creation_llm après les générations quand le portail est inactif.
+- Nouvelles tentatives automatiques des demandes sur refus mémoire, GPU occupé ou erreur moteur (`VERTIA_REESSAIS_AUTO`, 5 par défaut, délais 60 s à 15 min) ; `ComfyQwenEngine.reessayer_connexion`.
+
+### Modifié
+- `MemoryGuard` attend jusqu'à 180 s que la RAM redescende (`VERTIA_RAM_ATTENTE_S`) et ignore le plafond RAM pour un moteur déjà chargé et réutilisé.
+- `ProcessOwner` attend 90 s après l'arrêt forcé d'un moteur volumineux (`delai_apres_kill`).
+
+### Corrigé
+- Vidéos enchaînées refusées pour « RAM à 9x % » alors que le moteur était déjà chargé ; coupures ComfyUI de moins de 2 minutes pendant le chargement de l'encodeur.
+
 ## v0.8.0 - 2026-11-21
 
 ### Ajouté

@@ -218,3 +218,52 @@ async def test_fabriques_settings_chemins_et_moteur_module(tmp_path):
     moteur.start.assert_awaited_once()
     assert jobs.list()[0]['engine'] == 'factice_gpu'
     await jobs.close()
+
+
+@pytest.mark.asyncio
+async def test_reessai_automatique_apres_un_refus_transitoire(tmp_path):
+    service, jobs, guard = creer_service(tmp_path)
+    service.max_reessais, service.delais_reessai = 3, (0,)
+    guard.check.side_effect = [MemoryRefused('RAM haute'), MemoryRefused('RAM haute'), None]
+    demande_id = service.creer('vertia', 'test.echo', {'texte': 'oui'})
+    for _ in range(40):
+        await asyncio.sleep(0.05)
+        if service.get(demande_id)['etat'] == 'livre':
+            break
+    await terminer(service, jobs)
+    demande = service.get(demande_id)
+    assert demande['etat'] == 'livre' and len(demande['essais']) == 1
+    assert demande['essais'][0]['etat'] == 'livre' and service.reessais[demande_id] == 2
+    await jobs.close()
+
+
+@pytest.mark.asyncio
+async def test_reessai_automatique_plafonne_puis_echec(tmp_path):
+    service, jobs, guard = creer_service(tmp_path)
+    service.max_reessais, service.delais_reessai = 2, (0,)
+    guard.check.side_effect = MemoryRefused('RAM haute')
+    demande_id = service.creer('vertia', 'test.echo', {'texte': 'oui'})
+    for _ in range(60):
+        await asyncio.sleep(0.05)
+        if service.get(demande_id)['etat'] == 'echec':
+            break
+    demande = service.get(demande_id)
+    assert demande['etat'] == 'echec' and demande['motif_code'] == 'gpu_occupe'
+    assert guard.check.await_count == 3
+    await jobs.close()
+
+
+@pytest.mark.asyncio
+async def test_annulation_pendant_l_attente_d_un_reessai(tmp_path):
+    service, jobs, guard = creer_service(tmp_path)
+    service.max_reessais, service.delais_reessai = 3, (600,)
+    guard.check.side_effect = MemoryRefused('RAM haute')
+    demande_id = service.creer('vertia', 'test.echo', {'texte': 'oui'})
+    for _ in range(60):
+        await asyncio.sleep(0.05)
+        if demande_id in service.en_pause:
+            break
+    assert service.get(demande_id)['etat'] == 'attente'
+    await asyncio.wait_for(service.annuler(demande_id), 3)
+    assert service.get(demande_id)['etat'] == 'annule' and demande_id not in service.en_pause
+    await jobs.close()

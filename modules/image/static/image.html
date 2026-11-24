@@ -18,16 +18,26 @@
       background: var(--surface-strong); border: 1px solid var(--line); border-radius: var(--radius-sm); }
     textarea { resize: vertical; }
     .reglages { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    button[type=submit] { background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer; border: 0; }
+    button[type=submit], #file-lancer { background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer; border: 0; }
+    button.secondaire { cursor: pointer; }
+    .boutons { display: flex; flex-wrap: wrap; gap: 10px; }
+    .boutons button { flex: 1 1 auto; }
+    .file { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+    .file li { display: flex; gap: 10px; align-items: center; justify-content: space-between; overflow-wrap: anywhere;
+      background: var(--surface-strong); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px; }
     button:disabled { opacity: .6; cursor: progress; }
-    img#resultat { width: 100%; margin-top: 16px; border-radius: var(--radius-sm); }
+    .resultats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; margin-top: 16px; }
+    figure.resultat { margin: 0; display: grid; gap: 6px; align-content: start; }
+    figure.resultat img { width: 100%; border-radius: var(--radius-sm); }
+    figcaption { overflow-wrap: anywhere; color: var(--muted); }
     .apercus { display: flex; flex-wrap: wrap; gap: 8px; }
     .apercus img { height: 72px; border-radius: var(--radius-sm); border: 1px solid var(--line); }
     [role="status"] { overflow-wrap: anywhere; min-height: 1.5em; color: var(--muted); }
     :focus-visible { outline: 3px solid var(--accent-2); outline-offset: 3px; }
     [hidden] { display: none; }
+    progress { width: 100%; }
   </style>
-  <script type="module" src="/modules/image/static/image.js"></script>
+  <script type="module" src="/modules/image/static/image.js?v=5"></script>
 </head>
 <body>
   <div class="page">
@@ -49,17 +59,35 @@
             <label id="largeur-champ">Largeur<input type="number" name="largeur" value="1024" min="256" max="1536" step="32" required></label>
             <label id="hauteur-champ">Hauteur<input type="number" name="hauteur" value="1024" min="256" max="1536" step="32" required></label>
             <label>Étapes<input type="number" name="etapes" value="25" min="1" max="30" step="1" required></label>
-            <label>Graine<input type="number" name="seed" value="0" min="0" max="9007199254740991" step="1" required></label>
+            <label>Graine de départ<input type="number" name="seed" value="0" min="0" max="9007199254740991" step="1" required></label>
+            <label>Nombre d’images<input type="number" name="nombre" value="1" min="1" step="1" required></label>
           </div>
+          <p>Avec plusieurs images, la graine augmente de 1 à chaque image ; les images sont créées l’une après l’autre.</p>
           <p id="taille-note" hidden>En mode références, la taille du résultat suit celle de la première image.</p>
-          <button type="submit">Générer l’image</button>
+          <div class="boutons">
+            <button type="submit">Générer maintenant</button>
+            <button type="button" id="mettre-en-file" class="secondaire">Mettre en file d’attente</button>
+          </div>
         </form>
+      </section>
+      <section aria-labelledby="file-titre">
+        <h2 id="file-titre">File d’attente</h2>
+        <p>Cette file est commune aux images et aux vidéos : préparez plusieurs générations (ici ou sur la page Vidéo), puis lancez-les toutes d’un coup. Elles s’exécutent l’une après l’autre, toutes les images d’abord puis toutes les vidéos (pour éviter de changer de moteur), même si vous fermez cette page. Les résultats réapparaissent à la prochaine ouverture.</p>
+        <p id="file-vide">Aucune génération préparée.</p>
+        <ul id="file-liste" class="file"></ul>
+        <div class="boutons">
+          <button type="button" id="file-lancer" disabled>Lancer la file</button>
+          <button type="button" id="file-vider" class="secondaire" disabled>Vider la file</button>
+        </div>
       </section>
       <section aria-labelledby="resultat-titre">
         <h2 id="resultat-titre">Résultat</h2>
+        <p id="version-page"><small>Script non chargé : rechargez avec Ctrl+F5.</small></p>
         <p id="generation-statut" role="status" aria-live="polite"></p>
-        <img id="resultat" alt="Image générée" hidden>
-        <p><a id="image-telecharger" hidden>Télécharger le PNG</a></p>
+        <progress id="progression-globale" max="100" value="0" hidden aria-label="Progression de l’ensemble des générations"></progress>
+        <button type="button" id="annuler-tout" hidden>Annuler toutes les générations en cours ou en attente</button>
+        <div id="resultats" class="resultats"></div>
+        <button type="button" id="historique-effacer" class="secondaire" hidden>Effacer les résultats affichés</button>
       </section>
     </main>
   </div>

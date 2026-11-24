@@ -109,10 +109,11 @@ class GpuArbiter:
                         await self._liberer_moteur(name)
                 needs = memory if self.active != engine else None
                 reuse = getattr(self.engines[engine], 'can_reuse', None)
+                options = {'residant': True} if self.active == engine else {}
                 if memory_request is not None and reuse is not None:
-                    await self.guard.check(needs, reuse=lambda state: reuse(memory_request, state))
+                    await self.guard.check(needs, reuse=lambda state: reuse(memory_request, state), **options)
                 else:
-                    await self.guard.check(needs)
+                    await self.guard.check(needs, **options)
                 self.active = None
                 await self.engines[engine].start()
                 self.active = engine

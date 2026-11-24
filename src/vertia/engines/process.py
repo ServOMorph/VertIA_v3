@@ -10,6 +10,8 @@ from vertia.engines.base import EngineError
 class ProcessOwner:
     """Arrête uniquement l'arbre lancé par cet adaptateur, sans oublier les survivants."""
 
+    delai_apres_kill = 90
+
     def __init__(self, label):
         self.label = label
         self.process = None
@@ -44,7 +46,8 @@ class ProcessOwner:
                 item.kill()
             except psutil.NoSuchProcess:
                 pass
-        _, alive = psutil.wait_procs(alive, timeout=5)
+        # Un moteur qui détient des dizaines de Go met plus de 5 s à disparaître après kill sous Windows.
+        _, alive = psutil.wait_procs(alive, timeout=self.delai_apres_kill)
         self.stopping = alive
         if alive:
             raise EngineError(f'Arrêt {self.label} incomplet. Libérez ce moteur avant de poursuivre.')

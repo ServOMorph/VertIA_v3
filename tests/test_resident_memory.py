@@ -69,6 +69,44 @@ async def test_ram_limit_still_applies_to_resident_model():
 
 
 @pytest.mark.asyncio
+async def test_garde_attend_que_la_ram_redescende():
+    haute, basse = snapshot(free=4000), snapshot(free=4000)
+    haute['ram']['percent'] = 96
+    monitor = SimpleNamespace(sample=AsyncMock(side_effect=[haute, haute, basse]))
+    await MemoryGuard(monitor, 92, 90, ram_wait_s=5, ram_poll_s=0).check()
+    assert monitor.sample.await_count == 3
+
+
+@pytest.mark.asyncio
+async def test_garde_refuse_si_la_ram_reste_haute_apres_l_attente():
+    haute = snapshot(free=4000)
+    haute['ram']['percent'] = 96
+    monitor = SimpleNamespace(sample=AsyncMock(return_value=haute))
+    with pytest.raises(MemoryRefused, match='RAM à 96'):
+        await MemoryGuard(monitor, 92, 90, ram_wait_s=0.05, ram_poll_s=0.01).check()
+
+
+@pytest.mark.asyncio
+async def test_garde_ignore_le_plafond_ram_pour_un_moteur_residant():
+    haute = snapshot(free=4000)
+    haute['ram']['percent'] = 96
+    monitor = SimpleNamespace(sample=AsyncMock(return_value=haute))
+    await MemoryGuard(monitor, 92, 90, ram_wait_s=0.05, ram_poll_s=0.01).check(residant=True)
+    assert monitor.sample.await_count == 1
+
+
+@pytest.mark.asyncio
+async def test_arbitre_signale_le_moteur_residant_a_la_garde():
+    garde = SimpleNamespace(check=AsyncMock())
+    moteur = SimpleNamespace(start=AsyncMock(), free=AsyncMock())
+    arbitre = GpuArbiter({'a': moteur}, garde)
+    await arbitre.execute('a', AsyncMock())
+    assert 'residant' not in garde.check.await_args.kwargs
+    await arbitre.execute('a', AsyncMock())
+    assert garde.check.await_args.kwargs['residant'] is True
+
+
+@pytest.mark.asyncio
 async def test_resident_policy_uses_new_sample_after_other_engine_freed():
     state = snapshot(free=200)
     arbiter = arbiter_for(state)

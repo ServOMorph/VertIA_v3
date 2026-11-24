@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import os
 import socket
+import subprocess
 import sys
 import threading
 import time
@@ -45,6 +46,21 @@ def open_when_ready(url: str, host: str, port: int) -> None:
         print(f"Le serveur ne répond pas sur {url}.")
 
 
+def lancer_veilleur() -> None:
+    """Démarre le veilleur de reprise des entraînements (une seule instance, il survit au portail)."""
+    script = ROOT / "_orchestration" / "veilleur_reprise.py"
+    if not script.exists() or os.environ.get("VERTIA_SANS_VEILLEUR"):
+        return
+    try:
+        subprocess.Popen(
+            [sys.executable, str(script)], cwd=str(script.parent),
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            creationflags=(0x00000008 | 0x00000200 | 0x08000000) if os.name == "nt" else 0,
+        )
+    except OSError as exc:
+        print(f"Veilleur de reprise non démarré : {exc}", file=sys.stderr)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Lancer VertIA")
     parser.add_argument("--no-browser", action="store_true", help="ne pas ouvrir le navigateur")
@@ -68,6 +84,7 @@ def main() -> None:
         threading.Thread(
             target=open_when_ready, args=(settings.url, settings.host, settings.port), daemon=True
         ).start()
+    lancer_veilleur()
     print(f"VertIA : {settings.url}  (Ctrl+C pour arrêter)")
     uvicorn.run(
         "vertia.app:create_app",
