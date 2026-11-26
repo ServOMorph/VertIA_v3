@@ -34,6 +34,19 @@ def test_available_port_keeps_normal_startup(monkeypatch):
     veilleur.assert_called_once()
 
 
+@pytest.mark.parametrize('options,attendu', [([], False), (['--reload'], True), (['--reload', '--headless'], False)])
+def test_rechargement_seulement_sur_demande(monkeypatch, options, attendu):
+    monkeypatch.setattr(run.sys, 'argv', ['run.py', '--no-browser', *options])
+    monkeypatch.setenv('VERTIA_PRELOAD_OLLAMA', '0')
+    monkeypatch.setattr(run.Settings, 'from_env', lambda: SimpleNamespace(host='127.0.0.1', port=4310, url='http://127.0.0.1:4310'))
+    monkeypatch.setattr(run, 'port_in_use', lambda *args: False)
+    server = Mock()
+    monkeypatch.setattr(run.uvicorn, 'run', server)
+    monkeypatch.setattr(run, 'lancer_veilleur', Mock())
+    run.main()
+    assert server.call_args.kwargs['reload'] is attendu
+
+
 def test_veilleur_lance_en_processus_detache(monkeypatch):
     monkeypatch.delenv('VERTIA_SANS_VEILLEUR', raising=False)
     popen = Mock()

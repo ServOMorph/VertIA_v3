@@ -2,8 +2,8 @@
 
 Studio d'intelligence artificielle **100 % locale**, pensé pour les personnes qui débutent. On discute avec un assistant qui prépare les demandes (images, musiques, vidéos), on valide, et tout tourne sur son propre ordinateur.
 
-## État actuel (v0.9.0)
-- File de générations commune sur `/image` et `/video` (images avant vidéos, annulation, progression), nouvelles tentatives automatiques et garde mémoire corrigée pour de longs runs ; pour plusieurs jours sans intervention, lancer `python run.py --no-reload` (la file ne survit pas à un redémarrage du portail). Le veilleur relance l'entraînement de creation_llm après les générations.
+## État actuel (v0.10.0)
+- File de générations commune sur `/image` et `/video` (images avant vidéos, annulation, progression), nouvelles tentatives automatiques et garde mémoire corrigée pour de longs runs ; la file ne survit pas à un redémarrage du portail, dont le rechargement automatique est désactivé par défaut ; file de nuit du 2026-11-25 livrée sans échec (48 images, 4 vidéos). Le veilleur relance l'entraînement de creation_llm après les générations.
 - Page `/image` (carte Image de l'accueil) : texte vers image ou image à partir de 1 à 3 références (mode `edit` de `image.generer`), génération réelle validée le 2026-11-21.
 - Modèles à la demande : plus aucun modèle chargé au démarrage ; l'interface ouverte réserve seulement le jeton GPU, gemma4:12b se charge à l'ouverture de la carte Discussion et se décharge avant toute génération. Chat repris dans la charte verte du portail.
 - Accueil : une carte de module sans lien n'ouvre plus `/null`
@@ -32,7 +32,7 @@ python -m venv .venv
 copy .env.example .env
 .venv\Scripts\python run.py
 ```
-L'interface s'ouvre sur http://127.0.0.1:4310 ; le serveur se recharge automatiquement à chaque modification.
+L'interface s'ouvre sur http://127.0.0.1:4310. Pour le développement, `run.py --reload` recharge le serveur à chaque modification (la file de générations ne survit pas à un rechargement).
 
 ## Première utilisation
 Ouvrir « Accueil et réglages », indiquer les installations existantes et vérifier les moteurs. Le diagnostic distingue fichiers présents et service joignable ; il ne garantit ni compatibilité ni génération. Il ne lance aucun moteur et ne télécharge pas de modèle. Image, musique et vidéo restent facultatives.

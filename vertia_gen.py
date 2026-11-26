@@ -35,6 +35,10 @@ def lancer_serveur():
     subprocess.Popen([str(python), str(root / 'run.py'), '--headless'], **options)
 
 
+INTERVALLE_S = 1
+COUPURES_MAX = 10
+
+
 class Client:
     def __init__(self, port):
         self.base = f'http://127.0.0.1:{port}/api/v1'
@@ -76,25 +80,29 @@ class Client:
 
     def attendre(self, demande_id, timeout, sans_attente=False):
         deadline = time.monotonic() + timeout
+        coupures = 0
         while True:
             reste = deadline - time.monotonic()
             if reste <= 0:
                 raise ErreurCLI(5, 'Délai d’attente dépassé.')
             try:
                 etat = self.requete('/demandes/' + demande_id, timeout=min(5, reste))
-            except (TimeoutError, URLError) as exc:
+            except OSError as exc:
                 if time.monotonic() >= deadline:
                     raise ErreurCLI(5, 'Délai d’attente dépassé.') from exc
-                if isinstance(exc, TimeoutError) or isinstance(getattr(exc, 'reason', None), TimeoutError):
-                    time.sleep(1)
-                    continue
-                raise
+                if not (isinstance(exc, TimeoutError) or isinstance(getattr(exc, 'reason', None), TimeoutError)):
+                    coupures += 1
+                    if coupures >= COUPURES_MAX:
+                        raise ErreurCLI(9, f'Serveur injoignable : {exc}') from exc
+                time.sleep(min(1, max(0, deadline - time.monotonic())))
+                continue
+            coupures = 0
             code = afficher_etat(etat)
             if code != 2:
                 return code
             if sans_attente:
                 return 2
-            time.sleep(min(.1, max(0, deadline - time.monotonic())))
+            time.sleep(min(INTERVALLE_S, max(0, deadline - time.monotonic())))
 
 
 def afficher_etat(demande):

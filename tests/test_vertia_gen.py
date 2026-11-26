@@ -116,6 +116,24 @@ def test_delai_ponctuel_de_lecture_reessaye(monkeypatch, capsys):
     assert echecs and capsys.readouterr().out == '/outbox/essai_1.txt\n'
 
 
+@pytest.mark.parametrize('nombre,code', [(2, 0), (cli.COUPURES_MAX, 9)])
+def test_coupure_reseau_reessayee_puis_code_9(monkeypatch, capsys, nombre, code):
+    requete = cli.Client.requete
+    echecs = []
+
+    def coupe(self, chemin, *args, **kwargs):
+        if chemin.startswith('/demandes/') and len(echecs) < nombre:
+            echecs.append(chemin)
+            raise cli.URLError(OSError(10048, 'adresse deja utilisee'))
+        return requete(self, chemin, *args, **kwargs)
+
+    monkeypatch.setattr(cli.Client, 'requete', coupe)
+    monkeypatch.setattr(cli.time, 'sleep', lambda _: None)
+    with faux_serveur() as (port, _):
+        assert appeler(monkeypatch, port, 'test.echo', '--session', 'vertia', '--timeout', '30') == code
+    assert len(echecs) == nombre
+
+
 def test_absence_serveur_demarrage_simule_puis_code_9(monkeypatch, capsys):
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))

@@ -20,3 +20,29 @@ Au PC : dérouler `tests_manuels.md` (chargement à l'ouverture de Discussion, r
 
 ## Question bloquante pour la session suivante
 Aucune.
+
+---
+# Session du 2026-11-24
+
+## Décisions prises
+- File d'attente commune /image et /video (images avant vidéos, nombre illimité, annulation, progression) ; l'utilisateur la valide après la file nocturne (18 images, 4 vidéos).
+- Garde mémoire : attente jusqu'à 180 s, puis plafond RAM ignoré pour un moteur déjà chargé ; nouvelles tentatives automatiques (5 max, 60 s à 15 min) sur refus mémoire, GPU occupé ou erreur moteur, pour des générations de plusieurs jours sans intervention.
+- Veilleur de reprise de creation_llm accepté par l'utilisateur (automatisation) ; maintenance.md : limite prudente et chemins sensibles confirmés.
+- Ménage de la racine : le reste des 51 dossiers demande un terminal administrateur (non forcé).
+
+## Livrables produits ou modifiés
+- `modules/image/static/` (file.js, image.js/html), `modules/video/static/` : file commune, annulation, progression.
+- `src/vertia/jobs/arbiter.py`, `resources/monitor.py`, `demandes/service.py`, `config.py`, `engines/comfy_qwen.py`, `engines/process.py`, `app.py` : garde mémoire, nouvelles tentatives, reprise des coupures ComfyUI, arrêt de moteur plus patient.
+- `_orchestration/veilleur_reprise.py`, `run.py` : veilleur de reprise.
+- Tests : 1012 verts (suite complète, `.venv`) ; `tests_manuels.md` : sections de la file validées et supprimées, section Veilleur conservée.
+
+## Hypothèses validées / invalidées
+- VALIDE : file de bout en bout (images puis vidéos, retouches) ; reprise de l'entraînement par le veilleur (pas 54350 puis 59430).
+- INVALIDE : « le travailleur vidéo redémarre à chaque demande » (il est réutilisé) ; Ollama figé (sain, le blocage venait de la boucle du portail).
+- EN ATTENTE : cause du refus RAM (hypothèse non mesurée, 2 vidéos passées après correction) ; efficacité des nouvelles tentatives sur plusieurs jours ; cause du blocage intermittent du portail.
+
+## Prochaine étape exacte
+Lancer la file longue avec `python run.py --no-reload`, relever tout échec (`data/vertia.db`, motif et erreur), puis valider la section Veilleur de `tests_manuels.md` ; supprimer les dossiers temporaires depuis un terminal administrateur.
+
+## Question bloquante pour la session suivante
+Faut-il rejouer au démarrage les demandes interrompues par un redémarrage du portail, ou imposer `--no-reload` pour les longs runs ?

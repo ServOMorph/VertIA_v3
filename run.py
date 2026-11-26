@@ -1,4 +1,4 @@
-"""Lance VertIA : serveur avec rechargement automatique puis ouverture de l'interface."""
+"""Lance VertIA : serveur puis ouverture de l'interface (--reload pour le développement)."""
 from __future__ import annotations
 
 import argparse
@@ -64,7 +64,11 @@ def lancer_veilleur() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Lancer VertIA")
     parser.add_argument("--no-browser", action="store_true", help="ne pas ouvrir le navigateur")
-    parser.add_argument("--no-reload", action="store_true", help="désactiver le rechargement auto")
+    rechargement = parser.add_mutually_exclusive_group()
+    rechargement.add_argument("--reload", action="store_true",
+                              help="activer le rechargement auto (développement ; interrompt la file)")
+    rechargement.add_argument("--no-reload", action="store_true",
+                              help="sans effet : le rechargement auto est désactivé par défaut")
     parser.add_argument("--headless", action="store_true", help="sans navigateur ni rechargement auto")
     args = parser.parse_args()
 
@@ -91,7 +95,7 @@ def main() -> None:
         factory=True,
         host=settings.host,
         port=settings.port,
-        reload=not (args.no_reload or args.headless),
+        reload=args.reload and not args.headless,
         reload_dirs=[str(SRC)],
         reload_includes=["*.py", "*.html", "*.css", "*.js"],
         app_dir=str(SRC),

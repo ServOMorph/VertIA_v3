@@ -20,12 +20,12 @@ Décompresser la version fournie dans un dossier accessible en écriture, de pr�
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 Copy-Item .env.example .env
-.venv\Scripts\python run.py --no-reload
+.venv\Scripts\python run.py
 ```
 
 Ne pas recopier `.env.example` sur un `.env` déjà adapté. L’installation des dépendances nécessite un accès aux paquets ; les moteurs locaux avec leurs modèles déjà présents peuvent ensuite fonctionner sans téléchargement par VertIA. Node et `requirements-dev.txt` servent aux tests de développement.
 
-Le navigateur s’ouvre sur `http://127.0.0.1:4310`. `--no-browser` laisse le navigateur fermé. Conserver la fenêtre PowerShell : `Ctrl+C` arrête VertIA. Le rechargement automatique, actif sans `--no-reload`, est destiné au développement et interrompt tâches et sessions éphémères lors des redémarrages.
+Le navigateur s’ouvre sur `http://127.0.0.1:4310`. `--no-browser` laisse le navigateur fermé. Conserver la fenêtre PowerShell : `Ctrl+C` arrête VertIA. Le rechargement automatique, désactivé par défaut et activé par `--reload`, est destiné au développement et interrompt tâches et sessions éphémères lors des redémarrages.
 
 ## Premier accueil
 
@@ -161,6 +161,7 @@ Pour retirer VertIA, arrêter son processus et retirer son dossier après sauveg
 Ce plan ne constitue pas un installateur exécuté. Les validations matérielles et de redistribution doivent précéder une annonce de compatibilité ou une diffusion des moteurs.
 
 ## Journal
+- 2026-11-26 v0.10.0 : `run.py` sans rechargement automatique par défaut (`--reload` pour le développement) ; `vertia_gen.py` interroge le portail toutes les secondes et réessaie les coupures réseau.
 - 2026-11-24 v0.9.0 : variables `VERTIA_RAM_ATTENTE_S`, `VERTIA_REESSAIS_AUTO`, `VERTIA_SANS_VEILLEUR` ; veilleur de reprise lancé par `run.py` ; pour de longs runs sans intervention, lancer `run.py --no-reload` (la file de demandes ne survit pas à un redémarrage du portail).
 - 2026-11-21 v0.8.0 : plus de préchargement au démarrage (`VERTIA_PRELOAD_OLLAMA` coupé par défaut), jeton réservé sans modèle à l'ouverture de l'UI, route `POST /api/ollama/charger`, page `/image` et mode `edit` de `image.generer` (références dans `inbox/`), bail du jeton renouvelé dès l'acquisition.
 - 2026-11-20 v0.5.0 : variable `VERTIA_RESERVER_GPU_UI` (GPU gardé pendant l'ouverture de l'UI), capacité `image.analyser` (gemma4:12b et qwen2.5vl via Ollama, aucun nouveau poids hors ces deux modèles à avoir dans Ollama), routes `/api/analyse` de l'Atelier.

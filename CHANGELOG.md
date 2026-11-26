@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.10.0 - 2026-11-26
+
+### Ajouté
+- Section « IA locale et GPU » dans `.claude/CLAUDE.md` ; commande `maintenance` et `regles_validation.md` suivies par git.
+
+### Modifié
+- `run.py` : rechargement automatique désactivé par défaut, activé par `--reload` (`--no-reload` accepté sans effet).
+- `vertia_gen.py` : interrogation de l'état toutes les secondes au lieu de toutes les 0,1 s.
+
+### Corrigé
+- `vertia_gen.py` : une coupure réseau passagère (WinError 10048 constaté) est réessayée ; code 9 après 10 coupures consécutives.
+
 ## v0.9.0 - 2026-11-24
 
 ### Ajouté
