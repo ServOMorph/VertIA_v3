@@ -51,6 +51,7 @@ class Settings:
     reserver_gpu_ui: bool = True
     ram_attente_s: int = 180
     reessais_auto: int = 5
+    llamacpp_port: int = 8087
 
     @classmethod
     def from_env(cls, **overrides: object) -> "Settings":
@@ -68,6 +69,7 @@ class Settings:
             num_ctx=int(_env("VERTIA_NUM_CTX", "16384")),
             comfy_dir=chemins.comfy_dir,
             comfy_port=int(_env("VERTIA_COMFY_PORT", "8189")),
+            llamacpp_port=int(_env("VERTIA_LLAMACPP_PORT", "8087")),
             acestep_dir=chemins.acestep_dir,
             acestep_port=int(_env("VERTIA_ACESTEP_PORT", "8001")),
             vram_limit_percent=int(_env("VERTIA_VRAM_LIMIT_PERCENT", "92")),

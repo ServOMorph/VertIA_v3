@@ -3,6 +3,7 @@
 Règle : jamais deux exécutants sur les mêmes fichiers en même temps. Claude intègre et commite seul.
 
 ## En cours
+- 2026-11-27 · Codex · phase 7-ter lot 1 : moteur `llamacpp` (lfm3_texte, lfm3_vision), module `utilitaires` (`texte.utilitaire`, `vision.lire`, `vision.decrire`), tests simulés ; fichiers : `src/vertia/engines/llamacpp.py`, `src/vertia/config.py`, `modules/utilitaires/`, `tests/test_engine_llamacpp.py`, `tests/test_module_utilitaires.py`, `_docs/architecture_portail.md` (brief p7ter_lfm3).
 - Codex high : phase 7 lot 1 (arbitre : jeton conservé si déchargement en échec, fermeture du lifespan, module `chat` et `chat.generer`) livré à la limite d'usage ; fins de ligne de reponse_1.md et test Atelier corrigés par Claude ; commit 10fc1f5 (brief p7_module, 2026-11-18).
 - Codex high : phase 7 lot 2 (fonctions IA_V7 : /help /write /rgpd + benchmark, export typé, capture, changement de modèle, double-clic) interrompu deux fois par la limite d'usage ; terminé par Claude (FileStore.save_text hors périmètre du brief, migration du type texte, texte servi en text/plain) ; 929 tests, UI Node verts ; commit 0e20dc3 (briefs p7_ia_v7 et p7_ia_v7_suite, 2026-11-18).
 - Codex medium (read-only) : phase 7 audit du chat livré : phase 1 non close (8 contrôles réels en attente), IA_V7 /help /write /rgpd capture absents, défaut arbitre confirmé par Claude (brief p7_audit, 2026-11-18 08:17).

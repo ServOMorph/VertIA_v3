@@ -5,6 +5,13 @@ Moteur réel essayé hors portail sur processeur le 2026-11-26 ; passage par le 
 1. Écouter les quatre essais de `outbox/appli_tsa/essais_piper/` (siwis 1.00 et 0.85, upmc jessica et pierre à 0.85) : français, débit, choix de la voix.
 2. Redémarrer le portail, puis `python vertia_gen.py voix --session appli_tsa --prompt "Bonjour" --param moteur=piper` : fichier WAV livré, aucun jeton pris (`vram_lock.py status`), y compris en pause GPU.
 
+## Utilitaires LFM3 (phase 7-ter, lot 1)
+Couvert par des tests simulés seulement ; llama-server jamais lancé par le portail. Met creation_llm en pause quelques minutes (jeton de 3 Go).
+1. Redémarrer le portail, puis `python vertia_gen.py texte.utilitaire --session vertia --prompt "<texte>" --param tache=titre` : JSON livré, titre de 5 mots au plus, `essais` à 1.
+2. Même commande avec `tache=extraction --param cles='["nom","ville"]'` et `tache=choix_outil --param outils='["image_qwen","musique_ace"]'` : JSON valide, bon outil.
+3. `python vertia_gen.py vision.lire --session vertia --param source=<image texte de inbox>` : texte recopié fidèlement ; `vision.decrire` sur une photo.
+4. Après chaque demande : `vram_lock.py status` montre le jeton rendu et `llama-server.exe` absent des processus après le délai d'inactivité.
+
 ## Interface inspirée de Codex et copie des messages
 Validation Edge simulée sur bureau et mobile ; validation sur l’instance utilisateur encore nécessaire.
 1. Vérifier Nouveau chat, Épinglés et Projets, dossiers dépliables, conversations indentées, sélection active, Afficher plus au-delà de cinq conversations ; garder épinglage, renommage, suppression et déplacements fonctionnels.
