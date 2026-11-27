@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 import pytest
 
+from modules.video.outil import PROMPT_I2V
 from test_api_v1 import attendre
 from vertia.app import create_app
 from vertia.chemins import ROOT, resoudre_chemins
@@ -74,6 +75,15 @@ def test_defauts_et_bornes(contexte):
                                           images=images, seed=2**31 - 1, etapes=50,
                                           resolution='480x832'))['images'] == images
     assert contexte.outil.valider(dict(prompt='x', etapes=1))['etapes'] == 1
+
+
+@pytest.mark.parametrize('prompt', [None, '', '  '])
+def test_i2v_sans_prompt(contexte, prompt):
+    params = dict(mode='i2v', image='source.png')
+    if prompt is not None:
+        params['prompt'] = prompt
+    assert contexte.outil.valider(params)['prompt'] == PROMPT_I2V
+    assert contexte.outil.valider(dict(params, prompt=' vagues '))['prompt'] == 'vagues'
 
 
 @pytest.mark.parametrize('nom', ['../source.png', '..\\source.png', '/source.png', 'a/b.png',

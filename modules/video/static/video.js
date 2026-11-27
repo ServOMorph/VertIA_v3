@@ -18,7 +18,7 @@ async function construire(form) {
   }
   return {
     capacite: "video.generer", libelle: "Vidéo", unite: "vidéo", params, nombre,
-    extrait: extrait(params.prompt),
+    extrait: params.prompt.trim() ? extrait(params.prompt) : "mouvement par défaut",
     resume: `${params.mode === "i2v" ? "Image vers vidéo" : "Texte vers vidéo"} · ${pluriel(params.images, "image")} · ${params.resolution}`,
   };
 }

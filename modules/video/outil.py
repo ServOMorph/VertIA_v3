@@ -14,11 +14,12 @@ from vertia.tools.base import ParameterError
 
 EXTENSIONS = {'.png', '.jpg', '.jpeg', '.webp'}
 LIMITE_IMAGE = 50 * 1024**2
+PROMPT_I2V = 'natural, subtle motion consistent with the image, stable camera'
 
 
 class ParametresVideo(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
-    prompt: str = Field(min_length=1, max_length=4000)
+    prompt: str = Field(default='', max_length=4000)
     mode: Literal['t2v', 'i2v'] = 't2v'
     image: str | None = None
     negatif: str = Field(default='', max_length=2000)
@@ -29,9 +30,7 @@ class ParametresVideo(BaseModel):
 
     @field_validator('prompt')
     @classmethod
-    def non_vide(cls, valeur):
-        if not valeur.strip():
-            raise ValueError('La description est vide.')
+    def nettoyer(cls, valeur):
         return valeur.strip()
 
     @field_validator('images')
@@ -47,6 +46,10 @@ class ParametresVideo(BaseModel):
             raise ValueError('Une image est requise en i2v.')
         if self.mode == 't2v' and self.image is not None:
             raise ValueError('Une image est interdite en t2v.')
+        if not self.prompt:
+            if self.mode == 't2v':
+                raise ValueError('La description est vide.')
+            self.prompt = PROMPT_I2V
         return self
 
 
@@ -54,7 +57,7 @@ class OutilVideo:
     capacite = 'video.generer'
     moteur = 'video'
     parameters = {
-        'prompt': 'description, 1..4000 caractères', 'mode': 't2v ou i2v, défaut t2v',
+        'prompt': 'description, 1..4000 caractères ; facultative en i2v (mouvement naturel par défaut)','mode': 't2v ou i2v, défaut t2v',
         'image': 'nom PNG/JPEG/WebP dans inbox, maximum 50 Mio ; requis en i2v, interdit en t2v',
         'negatif': '0..2000 caractères, défaut vide', 'seed': '0..2147483647, défaut 0',
         'images': '17..81 de forme 4n+1, défaut 81',

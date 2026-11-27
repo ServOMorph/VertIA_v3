@@ -41,7 +41,7 @@
     <section aria-labelledby="generation-titre">
       <h2 id="generation-titre">Créer un clip</h2>
       <form id="generation">
-        <label>Description<textarea name="prompt" required maxlength="4000" rows="4"></textarea></label>
+        <label>Description<textarea name="prompt" maxlength="4000" rows="4" placeholder="Facultative en image vers vidéo"></textarea></label>
         <label>Mode<select name="mode"><option value="t2v">Texte vers vidéo</option><option value="i2v">Image vers vidéo</option></select></label>
         <label id="image-champ" hidden>Image initiale (PNG, JPEG ou WebP, 50 Mio maximum)<input type="file" name="image" accept=".png,.jpg,.jpeg,.webp" disabled></label>
         <label>Négatif<textarea name="negatif" maxlength="2000" rows="3"></textarea></label>
