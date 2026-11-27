@@ -1,5 +1,10 @@
 # Tests manuels en attente
 
+## Voix Piper et session appli_tsa
+Moteur réel essayé hors portail sur processeur le 2026-11-26 ; passage par le portail couvert par les tests automatisés seulement.
+1. Écouter les quatre essais de `outbox/appli_tsa/essais_piper/` (siwis 1.00 et 0.85, upmc jessica et pierre à 0.85) : français, débit, choix de la voix.
+2. Redémarrer le portail, puis `python vertia_gen.py voix --session appli_tsa --prompt "Bonjour" --param moteur=piper` : fichier WAV livré, aucun jeton pris (`vram_lock.py status`), y compris en pause GPU.
+
 ## Interface inspirée de Codex et copie des messages
 Validation Edge simulée sur bureau et mobile ; validation sur l’instance utilisateur encore nécessaire.
 1. Vérifier Nouveau chat, Épinglés et Projets, dossiers dépliables, conversations indentées, sélection active, Afficher plus au-delà de cinq conversations ; garder épinglage, renommage, suppression et déplacements fonctionnels.

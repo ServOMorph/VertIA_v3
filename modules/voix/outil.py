@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 import re
@@ -10,14 +11,17 @@ from vertia.engines.base import EngineError
 from vertia.tools.base import ParameterError
 
 EXTENSIONS = {'.wav', '.mp3', '.flac', '.ogg', '.m4a'}
+VOIX_PIPER = 'fr_FR-siwis-medium'
 
 
 class ParametresSynthese(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
     prompt: str = Field(min_length=1, max_length=2000)
-    moteur: Literal['chatterbox', 'kokoro'] = 'chatterbox'
+    moteur: Literal['chatterbox', 'kokoro', 'piper'] = 'chatterbox'
     langue: Literal['fr', 'en'] = 'fr'
-    voix: str = Field(default='ff_siwis', pattern=r'^[a-z]{2}_[a-z0-9]{1,30}$')
+    voix: str = Field(default='ff_siwis',
+                      pattern=r'^[a-z]{2}_([a-z0-9]{1,30}|[A-Z]{2}-[a-z0-9_]{1,30}-(x_low|low|medium|high))$')
+    locuteur: int = Field(default=0, ge=0)
     reference: str | None = None
     exageration: float = Field(default=0.5, ge=0.25, le=2)
     cfg: float = Field(default=0.3, ge=0, le=1)
@@ -33,9 +37,18 @@ class ParametresSynthese(BaseModel):
         return value.strip()
 
     @model_validator(mode='after')
-    def reference_chatterbox(self):
-        if self.moteur == 'kokoro' and self.reference is not None:
+    def coherence_moteur(self):
+        if self.moteur != 'chatterbox' and self.reference is not None:
             raise ValueError('La référence audio est réservée à Chatterbox.')
+        if self.moteur == 'piper':
+            if 'voix' not in self.model_fields_set:
+                self.voix = VOIX_PIPER
+            if '-' not in self.voix or not self.voix.startswith(self.langue + '_'):
+                raise ValueError(f'Voix Piper attendue dans la langue demandée, par exemple {VOIX_PIPER}.')
+        elif '-' in self.voix:
+            raise ValueError('Ce format de voix est réservé à Piper.')
+        elif self.locuteur:
+            raise ValueError('Le locuteur est réservé à Piper.')
         return self
 
 
@@ -51,6 +64,8 @@ class OutilAudio:
 
     def __init__(self, settings, chemins, moteurs):
         self.adapter = moteurs[self.moteur]
+        self.piper = moteurs.get('voix_piper')
+        self.dossier_piper = chemins.models_dir / 'voix/piper'
         self.inbox = chemins.inbox_dir
         self.reference = chemins.models_dir / 'voix/references/kokoro_ff_siwis.wav'
 
@@ -99,10 +114,14 @@ class OutilSynthese(OutilAudio):
     capacite = 'voix.generer'
     parameters = {
         'prompt': 'texte à dire, 1..2000 caractères',
-        'moteur': 'chatterbox (défaut) ou kokoro', 'langue': 'fr (défaut) ou en',
-        'voix': 'voix Kokoro, défaut ff_siwis', 'reference': 'nom WAV/FLAC/MP3 optionnel dans inbox',
+        'moteur': 'chatterbox (défaut), kokoro ou piper (processeur, sans jeton GPU)',
+        'langue': 'fr (défaut) ou en',
+        'voix': 'voix Kokoro (défaut ff_siwis) ou Piper (défaut fr_FR-siwis-medium, ou fr_FR-upmc-medium)',
+        'locuteur': 'Piper seulement, défaut 0 ; fr_FR-upmc-medium : 0 jessica, 1 pierre',
+        'reference': 'nom WAV/FLAC/MP3 optionnel dans inbox',
         'exageration': '0.25..2, défaut 0.5', 'cfg': '0..1, défaut 0.3',
-        'temperature': '0.05..2, défaut 0.7', 'vitesse': '0.5..2, défaut 1.0',
+        'temperature': '0.05..2, défaut 0.7',
+        'vitesse': 'Kokoro et Piper, 0.5..2, défaut 1.0 ; 0.85 ralentit (Piper : length_scale divisé par la vitesse)',
         'seed': 'entier positif ou nul, défaut 0',
     }
 
@@ -110,7 +129,24 @@ class OutilSynthese(OutilAudio):
         params = self._preparer(params, ParametresSynthese)
         if params['reference'] is not None:
             self._ouvrir(params['reference'], {'.wav', '.flac', '.mp3'}, 64 * 1024**2)
+        if params['moteur'] == 'piper':
+            self._verifier_voix_piper(params['voix'], params['locuteur'])
         return params
+
+    def _verifier_voix_piper(self, voix, locuteur):
+        modele = self.dossier_piper / f'{voix}.onnx'
+        config = self.dossier_piper / f'{voix}.onnx.json'
+        if not modele.is_file() or not config.is_file():
+            raise ParameterError('Voix Piper absente de models/voix/piper.')
+        try:
+            nombre = json.loads(config.read_text(encoding='utf-8')).get('num_speakers', 1)
+        except (OSError, ValueError, AttributeError) as exc:
+            raise ParameterError('Configuration de la voix Piper illisible.') from exc
+        if locuteur >= nombre:
+            raise ParameterError(f'Locuteur inconnu : cette voix en compte {nombre}.')
+
+    def moteur_pour(self, params):
+        return 'voix_piper' if params['moteur'] == 'piper' else self.moteur
 
     async def executer(self, params, dossier: Path):
         params = self.valider(params)
@@ -125,7 +161,10 @@ class OutilSynthese(OutilAudio):
                            cfg=params['cfg'], temperature=params['temperature'])
         else:
             requete.update(voix=params['voix'], vitesse=params['vitesse'])
-        await self.adapter.requete(nom, requete, dossier)
+            if nom == 'piper':
+                requete.update(locuteur=params['locuteur'])
+        adapter = self.piper if nom == 'piper' else self.adapter
+        await adapter.requete(nom, requete, dossier)
         fichiers = self._resultats(dossier, ['voix_1.wav'])
         with fichiers[0].open('rb') as audio:
             if audio.read(4) != b'RIFF':

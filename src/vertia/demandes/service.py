@@ -148,7 +148,9 @@ class DemandesService:
     def _lancer(self, demande_id, motif='', reessai=False):
         demande = self.get(demande_id)
         outil, module = self.outils[demande['capacite']]
-        if not outil.moteur:
+        choisir = getattr(outil, 'moteur_pour', None)
+        moteur = choisir(demande['params']) if choisir else outil.moteur
+        if not moteur:
             self.jobs.arbiter.engines.setdefault('sans_gpu', MoteurNul())
         if reessai and demande['essais']:
             numero = demande['essais'][-1]['numero']
@@ -180,7 +182,7 @@ class DemandesService:
 
         contextualiser(operation, f"session {demande['session']} ; capacité {demande['capacite']}")
         try:
-            job_id = self.jobs.submit('demande', outil.moteur or 'sans_gpu',
+            job_id = self.jobs.submit('demande', moteur or 'sans_gpu',
                                       payload={'demande_id': demande_id, 'numero': numero}, operation=operation)
         except Exception:
             self.repository.essai(demande_id, numero, etat='echec')

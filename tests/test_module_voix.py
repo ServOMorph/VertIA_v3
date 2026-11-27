@@ -22,7 +22,7 @@ from vertia.api import v1
 from vertia.app import create_app
 from vertia.chemins import ROOT, resoudre_chemins
 from vertia.engines.base import EngineError
-from vertia.engines.voix import TRAVAILLEURS, VoixEngine, python_travailleur
+from vertia.engines.voix import TRAVAILLEURS, TRAVAILLEURS_CPU, PiperEngine, VoixEngine, python_travailleur
 from vertia.modules.registry import RegistreModules
 from vertia.tools.base import ParameterError
 
@@ -43,8 +43,14 @@ def contexte(tmp_path):
     assert not registre.erreurs
     module = registre.capacites()['voix.generer']
     moteur = faux_moteur(chemins)
-    outils = {n: f(None, chemins, {'voix': moteur}) for n, f in module.outils.items()}
-    return SimpleNamespace(chemins=chemins, registre=registre, module=module, moteur=moteur,
+    piper = PiperEngine(chemins, python=sys.executable, script=FAUX)
+    dossier = chemins.models_dir / 'voix/piper'
+    dossier.mkdir(parents=True)
+    for nom, locuteurs in [('fr_FR-siwis-medium', 1), ('fr_FR-upmc-medium', 2)]:
+        (dossier / f'{nom}.onnx').touch()
+        (dossier / f'{nom}.onnx.json').write_text(json.dumps(dict(num_speakers=locuteurs)))
+    outils = {n: f(None, chemins, {'voix': moteur, 'voix_piper': piper}) for n, f in module.outils.items()}
+    return SimpleNamespace(chemins=chemins, registre=registre, module=module, moteur=moteur, piper=piper,
                            synthese=outils['generer'], transcription=outils['transcrire'])
 
 
@@ -59,13 +65,16 @@ async def moteur(contexte):
 def test_registre_et_sante_passive(contexte, monkeypatch):
     module = contexte.module
     assert module.capacites == ['voix.generer', 'voix.transcrire']
-    assert module.lien == '/voix' and list(module.moteurs) == ['voix']
+    assert module.lien == '/voix' and list(module.moteurs) == ['voix', 'voix_piper']
     declaration = sys.modules[module.sante.__module__]
     monkeypatch.setattr(declaration, 'resoudre_chemins', lambda: contexte.chemins)
+    for fichier in (contexte.chemins.models_dir / 'voix/piper').iterdir():
+        fichier.unlink()
+    noms = TRAVAILLEURS + TRAVAILLEURS_CPU
     avant = set(contexte.chemins.inbox_dir.parent.rglob('*'))
-    assert module.sante() == dict(pret=False, venvs_manquants=list(TRAVAILLEURS), poids_manquants=module.poids)
+    assert module.sante() == dict(pret=False, venvs_manquants=list(noms), poids_manquants=module.poids)
     assert set(contexte.chemins.inbox_dir.parent.rglob('*')) == avant
-    for nom in TRAVAILLEURS:
+    for nom in noms:
         python = python_travailleur(contexte.chemins, nom)
         python.parent.mkdir(parents=True)
         python.touch()
@@ -101,7 +110,7 @@ def test_validation_synthese(contexte, params):
 def test_defauts_et_bornes(contexte):
     assert contexte.synthese.valider({'prompt': '  Bonjour  '}) == dict(
         prompt='Bonjour', moteur='chatterbox', langue='fr', voix='ff_siwis', reference=None,
-        exageration=0.5, cfg=0.3, temperature=0.7, vitesse=1.0, seed=0)
+        exageration=0.5, cfg=0.3, temperature=0.7, vitesse=1.0, seed=0, locuteur=0)
     assert contexte.transcription.valider({'source': 'source.wav'}) == dict(
         source='source.wav', modele='large-v3-turbo', langue='fr')
     for valeurs in [dict(exageration=0.25, cfg=0, temperature=0.05, vitesse=0.5),
@@ -288,7 +297,8 @@ async def test_resultats_synthese_invalides(contexte, tmp_path, cas):
 
 @pytest.fixture
 def voix_api(settings, contexte):
-    module = replace(contexte.module, moteurs={'voix': lambda s, c: contexte.moteur})
+    module = replace(contexte.module, moteurs={'voix': lambda s, c: contexte.moteur,
+                                               'voix_piper': lambda s, c: contexte.piper})
     contexte.registre._modules['voix'] = module
     for capacite in module.capacites:
         contexte.registre._capacites[capacite] = module
@@ -322,6 +332,76 @@ def test_boucle_demandes_voix(voix_api, capacite, params, noms):
     assert client.get(f'/api/v1/demandes/{demande_id}/fichiers/99').status_code == 404
     assert client.get('/voix').status_code == 200
     assert client.get('/modules/voix/static/voix.js').status_code == 200
+
+
+def test_boucle_demande_piper_sans_jeton(voix_api):
+    client, app, contexte = voix_api
+    assert contexte.piper.memory.vram_mb == 0
+    arbitre = app.state.services.jobs.arbiter
+    arbitre.verrou = SimpleNamespace(detenu=False, acquerir=AsyncMock(side_effect=AssertionError('jeton interdit')),
+                                     liberer=AsyncMock(), prolonger=AsyncMock())
+    response = client.post('/api/v1/demandes', json=dict(
+        session='appli_tsa', capacite='voix.generer', params={'prompt': 'Bonjour', 'moteur': 'piper'}))
+    assert response.status_code == 202, response.text
+    demande = attendre(client, response.json()['id'])
+    assert demande['etat'] == 'livre', demande
+    assert app.state.services.jobs.list()[0]['engine'] == 'voix_piper'
+    arbitre.verrou.acquerir.assert_not_called()
+
+
+async def test_outil_synthese_piper(contexte, tmp_path):
+    try:
+        await contexte.synthese.executer(dict(prompt='x', moteur='piper', voix='fr_FR-upmc-medium',
+                                              locuteur=1, vitesse=0.85), tmp_path)
+    finally:
+        await contexte.piper.close()
+    demande = json.loads((tmp_path / 'requete.json').read_text())
+    assert demande['voix'] == 'fr_FR-upmc-medium' and demande['locuteur'] == 1 and demande['vitesse'] == 0.85
+    assert 'reference' not in demande and contexte.moteur.process is None
+
+
+def test_validation_piper(contexte):
+    params = contexte.synthese.valider(dict(prompt='x', moteur='piper'))
+    assert params['voix'] == 'fr_FR-siwis-medium' and contexte.synthese.valider(params) == params
+    assert contexte.synthese.moteur_pour(params) == 'voix_piper'
+    assert contexte.synthese.moteur_pour(contexte.synthese.valider({'prompt': 'x'})) == 'voix'
+
+
+@pytest.mark.parametrize('params', [
+    {'voix': 'ff_siwis'}, {'voix': 'fr_FR-absente-medium'}, {'langue': 'en'}, {'reference': 'source.wav'},
+    {'locuteur': 1}, {'voix': 'fr_FR-upmc-medium', 'locuteur': 2}, {'locuteur': -1},
+    {'voix': 'fr_FR-../x-medium'},
+])
+def test_validation_piper_refus(contexte, params):
+    with pytest.raises(ParameterError):
+        contexte.synthese.valider(dict(prompt='x', moteur='piper', **params))
+
+
+@pytest.mark.parametrize('params', [{'voix': 'fr_FR-siwis-medium'}, {'moteur': 'kokoro', 'locuteur': 1}])
+def test_reglages_piper_reserves(contexte, params):
+    with pytest.raises(ParameterError):
+        contexte.synthese.valider(dict(prompt='x', **params))
+
+
+def test_script_piper(tmp_path, monkeypatch):
+    def synthese(texte, audio, syn_config):
+        audio.setparams((1, 2, 22050, 0, 'NONE', 'not compressed'))
+        audio.writeframes(bytes(16))
+
+    modele = SimpleNamespace(config=SimpleNamespace(num_speakers=2, length_scale=1.0),
+                             synthesize_wav=Mock(side_effect=synthese))
+    charger = Mock(return_value=modele)
+    reglages = Mock()
+    monkeypatch.setitem(sys.modules, 'piper', SimpleNamespace(
+        PiperVoice=SimpleNamespace(load=charger), SynthesisConfig=reglages))
+    monkeypatch.setenv('VERTIA_PIPER_DIR', str(tmp_path))
+    params = dict(action='synthese', texte='Bonjour', voix='fr_FR-upmc-medium', locuteur=1, vitesse=0.8,
+                  seed=0, langue='fr', sortie=str(tmp_path))
+    reponses = executer_script('piper', [params, params], monkeypatch)
+    assert all(r.get('ok') for r in reponses[1:])
+    charger.assert_called_once_with(tmp_path / 'fr_FR-upmc-medium.onnx')
+    reglages.assert_called_with(speaker_id=1, length_scale=1.25)
+    assert (tmp_path / 'voix_1.wav').read_bytes().startswith(b'RIFF')
 
 
 @pytest.fixture
