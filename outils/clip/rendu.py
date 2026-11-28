@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory, TemporaryFile
 from time import perf_counter
 
 import soundfile as sf
-from PIL import Image, ImageEnhance, ImageOps
+from PIL import Image, ImageChops, ImageEnhance, ImageOps
 
 from .analyse import ANALYSE
 from .controles import VIGNETTE, controle_eclairs, lire_controle, sonder, verifier
@@ -218,9 +218,15 @@ class Composition:
             self.fermer(j)
 
 
+def eclairer(image, force):
+    """Éclair chaud : amplifie les lumières sans voiler les ombres de gris."""
+    vive = ImageEnhance.Brightness(image).enhance(1 + 1.3 * force)
+    voile = tuple(round(teinte * 0.24 * force) for teinte in (255, 214, 160))
+    return ImageChops.add(vive, Image.new('RGB', image.size, voile))
+
+
 def encoder(chemin, musique, taille, total, duree, montage, effets, titrage, composition, eclairs):
     noir = Image.new('RGB', taille)
-    chaud = Image.new('RGB', taille, (255, 226, 185))
     entree, sortie = (montage[cle]['duree_s'] for cle in ('entree', 'sortie'))
     largeur, hauteur = taille
     arguments = ['-f', 'rawvideo', '-pixel_format', 'rgb24', '-video_size', f'{largeur}x{hauteur}',
@@ -239,7 +245,7 @@ def encoder(chemin, musique, taille, total, duree, montage, effets, titrage, com
                     dernier, flash = flash, next(prochain, total)
                 ecart = (i - dernier) / CADENCE
                 if ecart < 0.25:
-                    image = Image.blend(image, chaud, 0.30 * douceur(1 - ecart / 0.25))
+                    image = eclairer(image, douceur(1 - ecart / 0.25))
                 image = titrage.appliquer(image, t)
                 opacite = min(douceur(t / entree) if entree else 1,
                               douceur((duree - t) / sortie) if sortie else 1)

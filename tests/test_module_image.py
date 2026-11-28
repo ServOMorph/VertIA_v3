@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -17,6 +18,7 @@ from vertia.app import create_app
 from vertia.chemins import resoudre_chemins
 from vertia.demandes.service import construire
 from vertia.modules.registry import RegistreModules
+from modules.image.outil import POIDS_Z_IMAGE, OutilImage
 
 ROOT = Path(__file__).resolve().parents[1]
 PNG = base64.b64decode(
@@ -27,6 +29,13 @@ def png_valide():
     tampon = BytesIO()
     Image.new('RGB', (64, 48), 'red').save(tampon, format='PNG')
     return tampon.getvalue()
+
+
+def creer_poids(chemins, noms):
+    for nom in noms:
+        fichier = chemins.models_dir / nom
+        fichier.parent.mkdir(parents=True, exist_ok=True)
+        fichier.touch()
 
 
 class FauxMoteurImage:
@@ -161,18 +170,97 @@ def test_sante_image_passive(tmp_path, monkeypatch):
     monkeypatch.setattr(FauxMoteurImage, 'start', interdit)
     monkeypatch.setattr(FauxMoteurImage, 'health', interdit)
     avant = set(tmp_path.rglob('*'))
-    assert module.sante() == dict(pret=False, installation=False, poids_manquants=module.poids)
+    assert module.sante() == dict(pret=False, installation=False, poids_manquants=module.poids,
+                                  poids_manquants_z_image=POIDS_Z_IMAGE)
     assert set(tmp_path.rglob('*')) == avant
     chemins.comfy_dir.mkdir(parents=True)
-    for poids in module.poids:
-        fichier = chemins.models_dir / poids
-        fichier.parent.mkdir(parents=True, exist_ok=True)
-        fichier.touch()
+    creer_poids(chemins, module.poids)
     avant = set(tmp_path.rglob('*'))
-    assert module.sante() == dict(pret=True, installation=True, poids_manquants=[])
+    # Les poids Z-Image absents ne rendent pas Qwen indisponible.
+    assert module.sante() == dict(pret=True, installation=True, poids_manquants=[],
+                                  poids_manquants_z_image=POIDS_Z_IMAGE)
     assert set(tmp_path.rglob('*')) == avant
+    creer_poids(chemins, POIDS_Z_IMAGE)
+    assert module.sante() == dict(pret=True, installation=True, poids_manquants=[],
+                                  poids_manquants_z_image=[])
     interdit.assert_not_called()
     assert module.moteurs == module.besoins == {}
+
+
+def test_api_z_image_livraison_et_metadonnees(image_api, tmp_path):
+    client, moteur, _ = image_api
+    creer_poids(resoudre_chemins(tmp_path, environ={}), POIDS_Z_IMAGE)
+    capacite = next(c for c in client.get('/api/v1/capacites').json() if c['capacite'] == 'image.generer')
+    assert 'z_image' in capacite['parametres']['modele']
+    response = client.post('/api/v1/demandes', json=dict(
+        session='vertia', capacite='image.generer', params=dict(prompt='paysage', modele='z_image')))
+    assert response.status_code == 202, response.text
+    demande = attendre(client, response.json()['id'])
+    assert demande['etat'] == 'livre', demande
+    attendu = dict(prompt='paysage', negatif='', largeur=1024, hauteur=1024, etapes=8, seed=0,
+                   mode='t2i', references=[], masque=None, modele='z_image')
+    assert moteur.appels == [attendu]
+    metadonnees = json.loads(Path(demande['chemins'][0]).with_suffix('.json').read_text(encoding='utf-8'))
+    assert metadonnees['modele'] == 'z_image'
+    assert metadonnees['params'] == attendu
+
+
+@pytest.mark.parametrize('fournis,attendus', [
+    ({}, {'etapes': 25}),
+    ({'modele': 'qwen'}, {'etapes': 25, 'modele': 'qwen'}),
+    ({'modele': 'z_image'}, {'etapes': 8, 'modele': 'z_image'}),
+    ({'modele': 'z_image', 'etapes': 12}, {'etapes': 12, 'modele': 'z_image'}),
+])
+def test_normalisation_modele(tmp_path, fournis, attendus):
+    chemins = resoudre_chemins(tmp_path, environ={})
+    creer_poids(chemins, POIDS_Z_IMAGE)
+    outil = OutilImage(None, chemins, {'comfy': FauxMoteurImage()})
+    params = dict(fournis, prompt='x')
+    resultat = outil.valider(params)
+    defauts = dict(prompt='x', negatif='', largeur=1024, hauteur=1024, seed=0,
+                   mode='t2i', references=[], masque=None)
+    assert resultat == dict(defauts, **attendus)
+    assert outil.valider(resultat) == resultat
+    assert params == dict(fournis, prompt='x')
+
+
+@pytest.mark.parametrize('modification,message', [
+    ({'mode': 'edit', 'references': ['a.png']}, 'texte vers image'),
+    ({'mode': 'edit'}, 'texte vers image'),
+    ({'mode': 'inpaint'}, 'texte vers image'),
+    ({'references': ['a.png']}, 'texte vers image'),
+    ({'masque': 'a.png'}, 'texte vers image'),
+    ({'modele': 'autre'}, 'qwen ou z_image'),
+    ({'modele': None}, 'qwen ou z_image'),
+    ({'modele': ['z_image']}, 'qwen ou z_image'),
+    ({'etapes': 31}, 'etapes'),
+])
+def test_api_z_image_refus(image_api, tmp_path, modification, message):
+    client, moteur, _ = image_api
+    chemins = resoudre_chemins(tmp_path, environ={})
+    creer_poids(chemins, POIDS_Z_IMAGE)
+    chemins.inbox_dir.mkdir(parents=True, exist_ok=True)
+    (chemins.inbox_dir / 'a.png').write_bytes(png_valide())
+    params = dict(prompt='x', modele='z_image')
+    params.update(modification)
+    response = client.post('/api/v1/demandes', json=dict(
+        session='vertia', capacite='image.generer', params=params))
+    assert response.status_code == 422, response.text
+    assert message in response.text
+    assert not moteur.appels and not moteur.demarrages and not getattr(moteur, 'envois', [])
+
+
+def test_api_z_image_sans_poids(image_api):
+    client, moteur, _ = image_api
+    response = client.post('/api/v1/demandes', json=dict(
+        session='vertia', capacite='image.generer', params=dict(prompt='x', modele='z_image')))
+    assert response.status_code == 422, response.text
+    assert 'Poids Z-Image absents' in response.text and POIDS_Z_IMAGE[0] in response.text
+    assert not moteur.appels and not moteur.demarrages
+    response = client.post('/api/v1/demandes', json=dict(
+        session='vertia', capacite='image.generer', params=dict(prompt='x', modele='qwen')))
+    assert response.status_code == 202, response.text
+    assert attendre(client, response.json()['id'])['etat'] == 'livre'
 
 
 def test_construire_fabriques_compatibles(tmp_path):

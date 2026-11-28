@@ -15,7 +15,29 @@ from vertia.engines.base import EngineError, MemoryNeeds
 from vertia.engines.process import ProcessOwner
 
 
+def build_graph_z_image(p):
+    return {
+        '1': {'class_type': 'UnetLoaderGGUF', 'inputs': {'unet_name': 'z_image_turbo-Q4_K_M.gguf'}},
+        '2': {'class_type': 'CLIPLoader', 'inputs': {
+            'clip_name': 'qwen_3_4b_fp8_mixed.safetensors', 'type': 'lumina2', 'device': 'default'}},
+        '3': {'class_type': 'VAELoader', 'inputs': {'vae_name': 'z_image_ae.safetensors'}},
+        '4': {'class_type': 'CLIPTextEncode', 'inputs': {'clip': ['2', 0], 'text': p['prompt']}},
+        '5': {'class_type': 'EmptySD3LatentImage', 'inputs': {
+            'width': p['largeur'], 'height': p['hauteur'], 'batch_size': 1}},
+        '6': {'class_type': 'CLIPTextEncode', 'inputs': {'clip': ['2', 0], 'text': p['negatif']}},
+        '7': {'class_type': 'ModelSamplingAuraFlow', 'inputs': {'model': ['1', 0], 'shift': 3}},
+        '9': {'class_type': 'KSampler', 'inputs': {
+            'model': ['7', 0], 'seed': p['seed'], 'steps': p['etapes'], 'cfg': 1,
+            'sampler_name': 'res_multistep', 'scheduler': 'simple', 'positive': ['4', 0],
+            'negative': ['6', 0], 'latent_image': ['5', 0], 'denoise': 1}},
+        '11': {'class_type': 'VAEDecode', 'inputs': {'samples': ['9', 0], 'vae': ['3', 0]}},
+        '12': {'class_type': 'SaveImage', 'inputs': {'images': ['11', 0], 'filename_prefix': 'VertIA'}},
+    }
+
+
 def build_graph(p):
+    if p.get('modele') == 'z_image':
+        return build_graph_z_image(p)
     graph = {
         '1': {'class_type': 'UnetLoaderGGUF', 'inputs': {'unet_name': 'qwen-image-2.1-Q4_K_M.gguf'}},
         '2': {'class_type': 'CLIPLoader', 'inputs': {'clip_name': 'qwen3vl_8b_bf16.safetensors', 'type': 'qwen_image', 'device': 'default'}},

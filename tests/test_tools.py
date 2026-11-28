@@ -191,6 +191,42 @@ def test_tool_validation_registry_and_compact_schemas():
     assert len(registry.schemas(['image_qwen'])) < 900
 
 
+def test_graphe_qwen_inchange_sans_modele_ou_avec_qwen():
+    tool = ImageTool(FakeQwen())
+    params = tool.validate({'prompt': 'Un chat', 'seed': 7})
+    assert 'modele' not in params
+    graph = build_graph(params)
+    assert build_graph(dict(params, modele='qwen')) == graph
+    assert set(graph) == {'1', '2', '3', '4', '5', '9', '11', '12'}
+    assert graph['1']['inputs'] == {'unet_name': 'qwen-image-2.1-Q4_K_M.gguf'}
+    assert graph['2']['inputs']['type'] == 'qwen_image'
+    assert graph['9']['inputs']['sampler_name'] == 'euler'
+    with pytest.raises(ValueError):
+        tool.validate({'prompt': 'Un chat', 'modele': 'z_image'})
+    assert 'modele' not in ImageTool.parameters
+
+
+def test_graphe_z_image():
+    params = dict(modele='z_image', prompt='Un chat', negatif='flou', largeur=768, hauteur=512,
+                  etapes=8, seed=42, mode='t2i', references=[], masque=None)
+    assert build_graph(params) == {
+        '1': {'class_type': 'UnetLoaderGGUF', 'inputs': {'unet_name': 'z_image_turbo-Q4_K_M.gguf'}},
+        '2': {'class_type': 'CLIPLoader', 'inputs': {
+            'clip_name': 'qwen_3_4b_fp8_mixed.safetensors', 'type': 'lumina2', 'device': 'default'}},
+        '3': {'class_type': 'VAELoader', 'inputs': {'vae_name': 'z_image_ae.safetensors'}},
+        '4': {'class_type': 'CLIPTextEncode', 'inputs': {'clip': ['2', 0], 'text': 'Un chat'}},
+        '5': {'class_type': 'EmptySD3LatentImage', 'inputs': {'width': 768, 'height': 512, 'batch_size': 1}},
+        '6': {'class_type': 'CLIPTextEncode', 'inputs': {'clip': ['2', 0], 'text': 'flou'}},
+        '7': {'class_type': 'ModelSamplingAuraFlow', 'inputs': {'model': ['1', 0], 'shift': 3}},
+        '9': {'class_type': 'KSampler', 'inputs': {
+            'model': ['7', 0], 'seed': 42, 'steps': 8, 'cfg': 1, 'sampler_name': 'res_multistep',
+            'scheduler': 'simple', 'positive': ['4', 0], 'negative': ['6', 0],
+            'latent_image': ['5', 0], 'denoise': 1}},
+        '11': {'class_type': 'VAEDecode', 'inputs': {'samples': ['9', 0], 'vae': ['3', 0]}},
+        '12': {'class_type': 'SaveImage', 'inputs': {'images': ['11', 0], 'filename_prefix': 'VertIA'}},
+    }
+
+
 @pytest.mark.asyncio
 async def test_memory_needs_checked_before_launch():
     monitor = FakeMonitor()
