@@ -85,16 +85,17 @@ class Portail:
         except OSError:
             raise ErreurClip('Impossible d’exécuter le client du portail.', 9) from None
 
-    def soumettre(self, projet, cle, signature, capacite, params, relatif, essais):
+    def soumettre(self, projet, cle, signature, capacite, params, relatif, essais, delai):
         arguments = [capacite, '--session', 'vertia', '--sans-attente', '--essais', str(essais),
-                     '--timeout', str(self.delai)]
+                     '--timeout', str(delai)]
         for nom, valeur in params.items():
             arguments.extend(('--param', f'{nom}={json.dumps(valeur, ensure_ascii=False, allow_nan=False)}'))
         with differer_interruption():
-            projet.demandes[cle] = {'empreinte': signature, 'id': None, 'destination': relatif}
+            projet.demandes[cle] = {'empreinte': signature, 'id': None, 'destination': relatif,
+                                    'soumis_a': time.time()}
             projet.sauver()
             try:
-                resultat = self.appeler(arguments, self.delai)
+                resultat = self.appeler(arguments, delai)
                 code, stderr = resultat.returncode, resultat.stderr
             except subprocess.TimeoutExpired as exc:
                 code = 5
@@ -137,8 +138,11 @@ class Portail:
             time.sleep(min(self.intervalle, max(0, limite - time.monotonic())))
         self.echec(projet, cle, 5)
 
-    def produire(self, projet, cle, capacite, params, relatif, *, essais=3, apres_copie=None):
-        limite = time.monotonic() + self.delai
+    def produire(self, projet, cle, capacite, params, relatif, *, essais=3, apres_copie=None, delai=None):
+        delai = self.delai if delai is None else delai
+        if type(delai) not in (int, float) or not 0 < delai <= sys.float_info.max:
+            raise ErreurClip('Le délai de suivi doit être positif.')
+        limite = time.monotonic() + delai
         signature = empreinte([capacite, params])
         demande = projet.demandes.get(cle)
         if demande and demande['empreinte'] == signature:
@@ -148,12 +152,17 @@ class Portail:
             if not isinstance(identifiant, str) or not re.fullmatch(ID_DEMANDE, identifiant):
                 raise ErreurClip('Identifiant de demande enregistré invalide.')
         else:
-            identifiant = self.soumettre(projet, cle, signature, capacite, params, relatif, essais)
+            identifiant = self.soumettre(projet, cle, signature, capacite, params, relatif, essais, delai)
         sources = self.attendre(projet, cle, identifiant, limite)
         destination = projet.chemin(relatif)
         principale = next((source for source in sources if source.suffix.lower() == destination.suffix), None)
         if principale is None or any(not source.is_absolute() or not source.is_file() for source in sources):
             raise ErreurClip('Les fichiers livrés par le portail sont incomplets ou introuvables.', 1)
+        demande = projet.demandes[cle]
+        if 'soumis_a' in demande:
+            observe = time.time()
+            depose = max(source.stat().st_mtime for source in sources)
+            demande['livre_a'] = depose if demande['soumis_a'] <= depose <= observe else observe
         destinations = {destination}
         copier_atomiquement(principale, destination)
         annexes = list(sources)

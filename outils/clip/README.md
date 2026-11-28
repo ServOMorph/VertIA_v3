@@ -19,6 +19,15 @@ python run_clip.py musique exemple retoucher --prise electro_s42 --bpm 120 --for
 python run_clip.py musique exemple prises
 python run_clip.py musique exemple choisir --prise electro_s42_r1
 python run_clip.py analyse exemple
+python run_clip.py plans exemple proposer [--nombre 7]
+python run_clip.py plans exemple choisir --fichier chemin/vers/plans.json
+python run_clip.py prompts exemple proposer
+python run_clip.py prompts exemple choisir --fichier chemin/vers/prompts.json
+python run_clip.py images exemple produire [--plans 1,3] [--graine 42] [--reference 2]
+python run_clip.py images exemple valider
+python run_clip.py videos exemple produire [--plans 1,3] [--delai 28800]
+python run_clip.py videos exemple produire --refaire 3
+python run_clip.py videos exemple etat
 ```
 
 Les fichiers sont rangés dans `outputs/clips/<nom>/`. Les propositions Markdown sont
@@ -30,6 +39,17 @@ Le document importé contient une liste `propositions` avec `id`, `nom`,
 `description` et `prompt`, et éventuellement `paroles`, `instrumental`, `langue`,
 `bpm` et `tonalite`. `05_analyse/` contient les mesures JSON et le graphique PNG.
 Choisir une autre prise périme l’analyse.
+
+`06_plans/proposition.json` contient le découpage musical à relire. Adapter les
+descriptions françaises avant le choix. Les coupes hors repères sont signalées.
+`07_prompts/proposition.json` contient la réponse du chat et le JSON extrait.
+Ce fichier ou un JSON rédigé à la main peut être choisi. Renseigner `image` et
+`mouvement` en anglais par plan, avec un bloc `commun` facultatif.
+`08_images/planche.png` permet de contrôler les images avant leur validation.
+La graine et la référence retenues par plan sont réutilisées sans option.
+Trois variantes d’image sont possibles par version de prompt. Les médias remplacés
+sont conservés dans `anciennes/`. Un nouvel essai vidéo demande `--refaire N`.
+Les durées des livraisons sont enregistrées dans `projet.json`.
 
 Relancer la même commande après une interruption reprend la demande enregistrée.
 Si aucun identifiant n’a été reçu, vérifier la demande au portail avant toute relance.

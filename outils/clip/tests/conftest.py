@@ -36,6 +36,11 @@ class PortailSimule:
         Image.new('RGB', (480, 832), '#426789').save(chemin)
         self.fichiers = [chemin]
 
+    def livrer_video(self, contenu=b'video'):
+        chemin = self.dossier / 'livraison.mp4'
+        chemin.write_bytes(b'\x00\x00\x00\x18ftypmp42' + contenu)
+        self.fichiers = [chemin]
+
     def livrer_musique(self):
         chemin = self.dossier / 'musique_1.wav'
         with wave.open(str(chemin), 'wb') as audio:
@@ -60,7 +65,7 @@ class PortailSimule:
         if action == 'retour':
             assert arguments[1] == 'valide'
             return subprocess.CompletedProcess(commande, self.code_retour, '', '')
-        assert action in {'chat.generer', 'image.generer', 'musique.generer'}
+        assert action in {'chat.generer', 'image.generer', 'musique.generer', 'video.generer'}
         assert arguments[:3] == ['--session', 'vertia', '--sans-attente']
         self.soumissions.append(arguments)
         identifiant = f'{next(self.identifiants):032x}' if self.avec_identifiant else ''

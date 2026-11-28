@@ -7,8 +7,11 @@ import sys
 from .analyse import analyser_musique
 from .etapes import choisir_script, choisir_style, proposer_script, proposer_styles, produire_planches
 from .musique import choisir_musique, generer_prises, proposer_musique, registre_prises, retoucher_prise
+from .plans import choisir_plans, proposer_plans
 from .portail import Portail
 from .projet import ErreurClip, Projet, regler
+from .prompts import choisir_prompts, proposer_prompts
+from .visuels import DELAI_VIDEO, etat_videos, produire_images, produire_videos, valider_images
 
 
 class Parseur(argparse.ArgumentParser):
@@ -20,6 +23,42 @@ class Parseur(argparse.ArgumentParser):
 
     def error(self, message):
         raise ErreurClip(f'Arguments invalides pour « {self.prog} ». Consultez --help.')
+
+
+def arguments_visuels(commandes):
+    for nom, aide in (('plans', 'proposer ou choisir le découpage musical'),
+                      ('prompts', 'proposer ou choisir les prompts de génération')):
+        commande = commandes.add_parser(nom, help=aide)
+        commande.add_argument('nom')
+        actions = commande.add_subparsers(dest='action', required=True, metavar='action')
+        proposer = actions.add_parser('proposer', help='écrire une proposition')
+        if nom == 'plans':
+            proposer.add_argument('--nombre', type=int, help='nombre de plans souhaité')
+        choisir = actions.add_parser('choisir', help='valider et enregistrer un document JSON')
+        choisir.add_argument('--fichier', type=Path, required=True, help='chemin du document JSON')
+
+    images = commandes.add_parser('images', help='produire et valider les images de départ')
+    images.add_argument('nom')
+    actions = images.add_subparsers(dest='action', required=True, metavar='action')
+    produire = actions.add_parser('produire', help='produire les images et leur planche')
+    produire.add_argument('--plans', type=numeros_plans, help='numéros séparés par des virgules')
+    produire.add_argument('--graine', type=int, help='graine à utiliser pour les plans sélectionnés')
+    produire.add_argument('--reference', type=int, help='numéro du plan dont l’image sert de référence')
+    actions.add_parser('valider', help='valider les images des plans')
+
+    videos = commandes.add_parser('videos', help='produire les vidéos à partir des images validées')
+    videos.add_argument('nom')
+    actions = videos.add_subparsers(dest='action', required=True, metavar='action')
+    produire = actions.add_parser('produire', help='produire ou reprendre des vidéos')
+    groupe = produire.add_mutually_exclusive_group()
+    groupe.add_argument('--plans', type=numeros_plans, help='numéros séparés par des virgules')
+    groupe.add_argument('--refaire', type=int, help='numéro du plan à refaire avec une nouvelle graine')
+    produire.add_argument('--delai', type=float, default=DELAI_VIDEO, help='délai par vidéo en secondes')
+    actions.add_parser('etat', help='afficher l’état de la vidéo de chaque plan')
+
+
+def numeros_plans(valeur):
+    return [int(partie) for partie in valeur.split(',')]
 
 
 def arguments(argv):
@@ -74,6 +113,7 @@ def arguments(argv):
 
     analyse = commandes.add_parser('analyse', help='analyser le rythme et la structure de la musique choisie')
     analyse.add_argument('nom')
+    arguments_visuels(commandes)
     oublier = commandes.add_parser('oublier', help='abandonner le suivi d’une demande bloquée')
     oublier.add_argument('nom')
     oublier.add_argument('cle', nargs='?', help='clé de la demande ; sans clé, liste les demandes suivies')
@@ -96,6 +136,27 @@ def executer_musique(args, projet, portail):
         print(choisir_musique(projet, args.prise))
 
 
+def executer_visuels(args, projet, portail):
+    if args.commande == 'plans':
+        print(proposer_plans(projet, args.nombre) if args.action == 'proposer'
+              else choisir_plans(projet, args.fichier))
+    elif args.commande == 'prompts':
+        print(proposer_prompts(projet, portail) if args.action == 'proposer'
+              else choisir_prompts(projet, args.fichier))
+    elif args.commande == 'images':
+        if args.action == 'valider':
+            valider_images(projet)
+            print('Images validées.')
+        else:
+            print(produire_images(projet, portail, args.plans, graine=args.graine, reference=args.reference))
+    elif args.action == 'etat':
+        for n, etat in etat_videos(projet):
+            print(f'Plan {n:02d} : {etat}')
+    else:
+        for chemin in produire_videos(projet, portail, args.plans, delai=args.delai, refaire=args.refaire):
+            print(chemin)
+
+
 def executer(args, portail):
     if args.commande == 'creer':
         titre = args.nom if args.titre is None else args.titre
@@ -114,6 +175,9 @@ def executer(args, portail):
             return
         if args.commande == 'analyse':
             print(analyser_musique(projet))
+            return
+        if args.commande in ('plans', 'prompts', 'images', 'videos'):
+            executer_visuels(args, projet, portail)
             return
         if args.commande == 'oublier':
             if args.cle is None:

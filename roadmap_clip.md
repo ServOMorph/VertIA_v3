@@ -25,6 +25,12 @@ Demande utilisateur du 2026-11-28, prioritaire, juste devant le pré-entraîneme
 - Prompts, images de départ, planche de contrôle, vidéos i2v (un essai), reprise.
 - Tests : découpage à cas verrouillés, portail simulé.
 
+## Phase 3-bis — Tableau de bord des clips sur le port 5000 (demande du 2026-11-28) [TODO]
+- Menée en parallèle des générations, avancée avant l'interface de la phase 7.
+- Page ludique (esprit jeu : carte des étapes, progression, succès, animations), lisible sur téléphone : suivi complet, tous les fichiers produits, vue « Tableau de bord » et vue « Cinéma ».
+- Lecture seule, derrière la clé de la galerie, limitée à `outputs/clips/`.
+- Tests serveur, contrôle navigateur, revue de sécurité (page exposée sur Internet), redémarrage de la galerie, test manuel sur téléphone.
+
 ## Phase 4 — Montage, transitions, effets, titrage, crédits, export [TODO]
 - Peut être développée pendant les générations de la phase 5.
 - Rendu en une passe, transitions centrées sur les temps, registre d'effets, titres, crédits, contrôles.
