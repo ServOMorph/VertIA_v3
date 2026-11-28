@@ -4,7 +4,9 @@ import argparse
 from pathlib import Path
 import sys
 
+from .analyse import analyser_musique
 from .etapes import choisir_script, choisir_style, proposer_script, proposer_styles, produire_planches
+from .musique import choisir_musique, generer_prises, proposer_musique, registre_prises, retoucher_prise
 from .portail import Portail
 from .projet import ErreurClip, Projet, regler
 
@@ -50,10 +52,48 @@ def arguments(argv):
     planches.add_argument('--ids', help='identifiants de styles séparés par des virgules')
     choisir = actions.add_parser('choisir', help='retenir un style')
     choisir.add_argument('--id', required=True, help='identifiant du style')
+
+    musique = commandes.add_parser('musique', help='proposer, produire ou choisir une musique')
+    musique.add_argument('nom')
+    actions = musique.add_subparsers(dest='action', required=True, metavar='action')
+    proposer = actions.add_parser('proposer', help='générer ou importer des propositions musicales')
+    proposer.add_argument('--fichier', type=Path, help='chemin du document JSON de propositions')
+    proposer.add_argument('--consigne', default='', help='consigne supplémentaire pour le chat')
+    generer = actions.add_parser('generer', help='générer les prises de propositions musicales')
+    generer.add_argument('--ids', required=True, help='identifiants séparés par des virgules')
+    generer.add_argument('--graine', type=int, help='graine de génération, par défaut celle du projet')
+    retoucher = actions.add_parser('retoucher', help='générer une variante d’une prise musicale')
+    retoucher.add_argument('--prise', required=True, help='identifiant de la prise source')
+    retoucher.add_argument('--prompt', help='nouveau prompt musical')
+    retoucher.add_argument('--bpm', type=int, help='nouveau tempo de 30 à 300 BPM')
+    retoucher.add_argument('--graine', type=int, help='graine de génération, par défaut celle de la prise source')
+    retoucher.add_argument('--force-cover', type=float, help='force de reprise audio de 0 à 1')
+    actions.add_parser('prises', help='lister les prises musicales enregistrées')
+    choisir = actions.add_parser('choisir', help='retenir une prise musicale')
+    choisir.add_argument('--prise', required=True, help='identifiant de la prise retenue')
+
+    analyse = commandes.add_parser('analyse', help='analyser le rythme et la structure de la musique choisie')
+    analyse.add_argument('nom')
     oublier = commandes.add_parser('oublier', help='abandonner le suivi d’une demande bloquée')
     oublier.add_argument('nom')
     oublier.add_argument('cle', nargs='?', help='clé de la demande ; sans clé, liste les demandes suivies')
     return parseur.parse_args(argv)
+
+
+def executer_musique(args, projet, portail):
+    if args.action == 'proposer':
+        print(proposer_musique(projet, portail, args.fichier, args.consigne))
+    elif args.action == 'generer':
+        for chemin in generer_prises(projet, portail, [partie.strip() for partie in args.ids.split(',')], args.graine):
+            print(chemin)
+    elif args.action == 'retoucher':
+        print(retoucher_prise(projet, portail, args.prise, prompt=args.prompt, bpm=args.bpm,
+                             graine=args.graine, force_cover=args.force_cover))
+    elif args.action == 'prises':
+        for identifiant in registre_prises(projet):
+            print(identifiant)
+    else:
+        print(choisir_musique(projet, args.prise))
 
 
 def executer(args, portail):
@@ -68,6 +108,12 @@ def executer(args, portail):
         if args.commande == 'etat':
             for etape, fiche in projet.etapes.items():
                 print(f'{etape} : {fiche["etat"]}')
+            return
+        if args.commande == 'musique':
+            executer_musique(args, projet, portail)
+            return
+        if args.commande == 'analyse':
+            print(analyser_musique(projet))
             return
         if args.commande == 'oublier':
             if args.cle is None:

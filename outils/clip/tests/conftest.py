@@ -1,6 +1,8 @@
 import itertools
+import json
 import subprocess
 import sys
+import wave
 
 from PIL import Image
 import pytest
@@ -20,7 +22,7 @@ class PortailSimule:
         self.avec_identifiant = True
         self.identifiants = itertools.count(1)
         self.avertissements = []
-        self.client = Portail(intervalle=0, delai=2, executer=self.executer, avertir=self.avertissements.append)
+        self.client = Portail(intervalle=0, delai=30, executer=self.executer, avertir=self.avertissements.append)
 
     def livrer_texte(self, texte):
         reponse = self.dossier / 'livraison.md'
@@ -33,6 +35,15 @@ class PortailSimule:
         chemin = self.dossier / 'livraison.png'
         Image.new('RGB', (480, 832), '#426789').save(chemin)
         self.fichiers = [chemin]
+
+    def livrer_musique(self):
+        chemin = self.dossier / 'musique_1.wav'
+        with wave.open(str(chemin), 'wb') as audio:
+            audio.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+            audio.writeframes(bytes(16000))
+        meta = self.dossier / 'musique_1.json'
+        meta.write_text(json.dumps({'seed': 42}), encoding='utf-8')
+        self.fichiers = [chemin, meta]
 
     def executer(self, commande, **options):
         assert commande[:4] == [sys.executable, '-X', 'utf8', str(ROOT / 'vertia_gen.py')]
@@ -49,7 +60,7 @@ class PortailSimule:
         if action == 'retour':
             assert arguments[1] == 'valide'
             return subprocess.CompletedProcess(commande, self.code_retour, '', '')
-        assert action in {'chat.generer', 'image.generer'}
+        assert action in {'chat.generer', 'image.generer', 'musique.generer'}
         assert arguments[:3] == ['--session', 'vertia', '--sans-attente']
         self.soumissions.append(arguments)
         identifiant = f'{next(self.identifiants):032x}' if self.avec_identifiant else ''

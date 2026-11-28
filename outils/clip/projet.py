@@ -176,8 +176,8 @@ class Projet:
             parent: {cle: self.etapes[parent].get(cle) for cle in ('entrees', 'fichiers')}
             for parent in DEPENDANCES[etape]
         }
-        if etape == 'style':
-            parents['choix'] = self.choix.get('style')
+        if etape in ('style', 'musique'):
+            parents['choix'] = self.choix.get(etape)
         return empreinte(parents)
 
     def fichier_intact(self, relatif, attendu):
