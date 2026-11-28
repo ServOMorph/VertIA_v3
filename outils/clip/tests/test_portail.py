@@ -1,3 +1,4 @@
+import time
 from hashlib import sha256
 import json
 import signal
@@ -5,7 +6,7 @@ import subprocess
 
 import pytest
 
-from outils.clip.portail import preparer_inbox
+from outils.clip.portail import Portail, preparer_inbox
 from outils.clip.projet import ErreurClip, Projet, regler
 
 
@@ -132,3 +133,19 @@ def test_preparation_inbox(espace):
     assert nom == 'clip_' + sha256(source.read_bytes()).hexdigest()[:12] + '.png'
     assert (espace / 'inbox' / nom).read_bytes() == source.read_bytes()
     assert preparer_inbox(source) == nom
+
+
+def test_erreur_passagere_de_suivi_ne_perd_pas_la_demande(tmp_path):
+    import subprocess
+
+    reponses = iter([
+        subprocess.CompletedProcess([], 1, '', 'timed out'),
+        subprocess.CompletedProcess([], 0, str(tmp_path / 'x.md'), ''),
+    ])
+
+    class Faux:
+        demandes = {'c': {}}
+
+    portail = Portail(intervalle=0, executer=lambda *a, **k: next(reponses))
+    assert portail.attendre(Faux(), 'c', 'a' * 32, time.monotonic() + 30) == [tmp_path / 'x.md']
+    assert 'c' in Faux.demandes

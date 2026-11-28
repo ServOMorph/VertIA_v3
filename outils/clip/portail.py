@@ -133,9 +133,13 @@ class Portail:
                 break
             if resultat.returncode == 0:
                 return [Path(ligne) for ligne in resultat.stdout.splitlines() if ligne.strip()]
-            if resultat.returncode != 2:
+            pause = self.intervalle
+            if resultat.returncode == 1 and 'Demande annul' not in (resultat.stderr or ''):
+                # Serveur occupé ou injoignable un instant : la demande existe toujours.
+                pause = self.intervalle * 15
+            elif resultat.returncode != 2:
                 self.echec(projet, cle, resultat.returncode)
-            time.sleep(min(self.intervalle, max(0, limite - time.monotonic())))
+            time.sleep(min(pause, max(0, limite - time.monotonic())))
         self.echec(projet, cle, 5)
 
     def produire(self, projet, cle, capacite, params, relatif, *, essais=3, apres_copie=None, delai=None):

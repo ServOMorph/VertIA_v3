@@ -61,7 +61,8 @@ class PortailSimule:
             if isinstance(code, BaseException):
                 raise code
             stdout = '\n'.join(map(str, self.fichiers)) if code == 0 else ''
-            return subprocess.CompletedProcess(commande, code, stdout, 'Consigne confidentielle')
+            stderr = 'Consigne confidentielle' + (' Demande annulée.' if code == 1 else '')
+            return subprocess.CompletedProcess(commande, code, stdout, stderr)
         if action == 'retour':
             assert arguments[1] == 'valide'
             return subprocess.CompletedProcess(commande, self.code_retour, '', '')
