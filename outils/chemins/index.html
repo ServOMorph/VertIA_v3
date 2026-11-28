@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chemins ServOMorph</title>
+<style>
+  /* Barre de recherche fixe en haut, liste au centre, sélection fixe en bas */
+  :root {
+    --fond: #f2f5f4; --carte: #ffffff; --texte: #17231f; --discret: #566b64;
+    --trait: #cfdbd6; --accent: #0d6b57; --sur-accent: #ffffff; --choisi: #dcefe8;
+    --corps: system-ui, "Segoe UI", sans-serif; --chemin: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fond: #0f1715; --carte: #172320; --texte: #e4eeea; --discret: #93aaa2;
+      --trait: #2c3f39; --accent: #4fcaa8; --sur-accent: #06241c; --choisi: #1d3b32;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --fond: #0f1715; --carte: #172320; --texte: #e4eeea; --discret: #93aaa2;
+    --trait: #2c3f39; --accent: #4fcaa8; --sur-accent: #06241c; --choisi: #1d3b32;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fond); color: var(--texte); font: 16px/1.4 var(--corps); }
+  .colonne { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  header { position: sticky; top: 0; z-index: 2; background: var(--fond); padding: 10px 0 8px;
+    border-bottom: 1px solid var(--trait); }
+  input, button, textarea { font: inherit; color: inherit; }
+  input[type="search"] { width: 100%; padding: 12px; border: 1px solid var(--trait); border-radius: 10px;
+    background: var(--carte); }
+  button { cursor: pointer; border: 1px solid var(--trait); border-radius: 10px; background: var(--carte);
+    min-height: 44px; padding: 6px 12px; }
+  button.principal { background: var(--accent); border-color: var(--accent); color: var(--sur-accent);
+    font-weight: 600; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #onglets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  #onglets button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent);
+    color: var(--sur-accent); font-weight: 600; }
+  #fil { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  #fil button { min-height: 36px; font: 13px var(--chemin); padding: 4px 8px; overflow-wrap: anywhere; }
+  #etat { color: var(--discret); font-size: 14px; margin: 10px 0; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px auto; gap: 6px; align-items: center;
+    padding: 5px 0; border-bottom: 1px solid var(--trait); }
+  li.choisi { background: var(--choisi); }
+  .coche, .etoile { padding: 0; font-size: 20px; }
+  .etoile[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); font-size: 26px; }
+  h2 { font-size: 15px; margin: 12px 0 4px; color: var(--accent); }
+  .coche[aria-pressed="true"] { background: var(--accent); color: var(--sur-accent); }
+  .nom { text-align: left; border: 0; background: transparent; overflow-wrap: anywhere; padding: 4px; }
+  .dossier .nom { font-weight: 600; }
+  .dossier .titre::after { content: " \203A"; color: var(--accent); font-size: 20px; }
+  .detail { display: block; font: 12px var(--chemin); color: var(--discret); font-weight: 400; }
+  #plus { width: 100%; margin: 12px 0; }
+  main { padding-bottom: 220px; }
+  footer { position: fixed; left: 0; right: 0; bottom: 0; background: var(--carte);
+    border-top: 2px solid var(--accent); padding: 10px 0; z-index: 2; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .actions button { flex: 1 1 auto; }
+  #message { font: 13px var(--chemin); margin: 0 0 8px; max-height: 6em; overflow: auto;
+    overflow-wrap: anywhere; white-space: pre-wrap; }
+  #secours { width: 100%; height: 6em; margin-bottom: 8px; background: var(--fond); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="colonne">
+    <nav id="onglets" aria-label="Espace affiché">
+      <button type="button" data-espace="d">D:\</button>
+      <button type="button" data-espace="servomorph">ServOMorph</button>
+    </nav>
+    <input type="search" id="recherche" placeholder="Chercher un dossier ou un fichier" autocomplete="off"
+      autocapitalize="off" spellcheck="false" aria-label="Chercher un dossier ou un fichier">
+    <nav id="fil" aria-label="Dossier ouvert"></nav>
+  </div>
+</header>
+<main class="colonne">
+  <p id="etat-favoris" class="detail" role="status" hidden></p>
+  <section id="favoris" aria-labelledby="titre-favoris" hidden>
+    <h2 id="titre-favoris">Favoris</h2>
+    <ul id="liste-favoris"></ul>
+    <h2>Tous les dossiers</h2>
+  </section>
+  <p id="etat" role="status">Chargement de la liste</p>
+  <ul id="liste"></ul>
+  <button type="button" id="plus" hidden>Afficher la suite</button>
+</main>
+<footer>
+  <div class="colonne">
+    <p id="message" role="status" aria-live="polite">Touchez Copier, ou cochez plusieurs lignes avec +.</p>
+    <textarea id="secours" readonly hidden aria-label="Chemins à copier"></textarea>
+    <div class="actions">
+      <button type="button" id="copier-selection" class="principal" hidden></button>
+      <button type="button" id="vider" hidden>Vider la sélection</button>
+      <button type="button" id="copier-courant">Copier ce dossier</button>
+    </div>
+  </div>
+</footer>
+<script>
+  const PAS = 200;
+  const $ = (id) => document.getElementById(id);
+  const normaliser = (texte) => texte.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const CLE_LOCALE = "chemins-favoris";
+  const CLE_POSITION = "chemins-position";
+  const ESPACES = { d: "D:\\", servomorph: "D:\\ServOMorph" };
+  const racines = { d: 0, servomorph: 0 };
+  const dedans = { d: [], servomorph: [] };
+  const vues = new Map();
+  let positions = { actif: "servomorph", espaces: {}, quand: 0 };
+  let documentPosition = null;
+  let ecriturePosition = Promise.resolve();
+  let dernierEnvoi = "";
+  let minuterie;
+  let interagi = false;
+  const selection = new Set();
+  const favoris = new Set();
+  const modifications = new Map();
+  let documentFavoris = null;
+  let ecriture = Promise.resolve();
+  const enfants = new Map();
+  const chemins = new Map();
+  const cles = new Map();
+  let lignes = [];
+  let noms = [];
+  let courant = 0;
+  let resultats = [];
+  let affiches = 0;
+
+  function chemin(i) {
+    if (i === 0) return lignes[0][1] + "\\";
+    let valeur = chemins.get(i);
+    if (valeur === undefined) {
+      const parent = lignes[i][0];
+      valeur = (parent === 0 ? lignes[0][1] : chemin(parent)) + "\\" + lignes[i][1];
+      chemins.set(i, valeur);
+    }
+    return valeur;
+  }
+
+  function cleDossier(i) {
+    if (i === 0) return "";
+    let valeur = cles.get(i);
+    if (valeur === undefined) {
+      valeur = cleDossier(lignes[i][0]) + "\\" + noms[i];
+      cles.set(i, valeur);
+    }
+    return valeur;
+  }
+
+  const estDossier = (i) => lignes[i][2] !== -1;
+
+  function trouver(complet) {
+    if (complet === chemin(0)) return 0;
+    if (!complet.startsWith(chemin(0))) return -1;
+    let i = 0;
+    for (const nom of complet.slice(chemin(0).length).split("\\")) {
+      i = (enfants.get(i) || []).find((e) => lignes[e][1] === nom);
+      if (i === undefined) return -1;
+    }
+    return i;
+  }
+
+  function etoile(complet, nom) {
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.className = "etoile";
+    bouton.dataset.chemin = complet;
+    bouton.dataset.nom = nom;
+    peindreEtoile(bouton);
+    bouton.addEventListener("click", () => basculer(complet));
+    return bouton;
+  }
+
+  function peindreEtoile(bouton) {
+    const actif = favoris.has(bouton.dataset.chemin);
+    bouton.textContent = actif ? "★" : "☆";
+    bouton.setAttribute("aria-pressed", actif);
+    bouton.setAttribute("aria-label", (actif ? "Retirer des favoris " : "Ajouter aux favoris ") + bouton.dataset.nom);
+  }
+
+  function basculer(complet) {
+    const actif = !favoris.has(complet);
+    if (actif) favoris.add(complet);
+    else favoris.delete(complet);
+    modifications.set(complet, actif);
+    document.querySelectorAll(".etoile").forEach(peindreEtoile);
+    dessinerFavoris();
+    enregistrer();
+  }
+
+  function signaler(texte) {
+    $("etat-favoris").textContent = texte;
+    $("etat-favoris").hidden = !texte;
+  }
+
+  function enregistrer() {
+    const liste = [...favoris];
+    try { localStorage.setItem(CLE_LOCALE, JSON.stringify(liste)); } catch {}
+    if (!documentFavoris) return;
+    ecriture = ecriture.then(() => documentFavoris.set({ chemins: liste }))
+      .then(() => signaler(""))
+      .catch(() => signaler("Favoris non enregistrés dans votre compte. Ils restent sur cet appareil."));
+  }
+
+  function ligneAbsente(complet) {
+    const li = document.createElement("li");
+    const texte = document.createElement("span");
+    texte.className = "nom";
+    texte.textContent = complet;
+    const detail = document.createElement("span");
+    detail.className = "detail";
+    detail.textContent = "absent de cette liste";
+    texte.append(detail);
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.textContent = "Copier";
+    bouton.addEventListener("click", () => copierTexte(complet));
+    li.append(document.createElement("span"), texte, etoile(complet, complet), bouton);
+    return li;
+  }
+
+  function dessinerFavoris() {
+    const visible = lignes.length > 0 && courant === racines[positions.actif] && !$("recherche").value.trim()
+      && favoris.size > 0;
+    $("favoris").hidden = !visible;
+    if (!visible) return;
+    $("liste-favoris").replaceChildren(...[...favoris].sort((a, b) => a.localeCompare(b, "fr")).map((complet) => {
+      const i = trouver(complet);
+      return i < 0 ? ligneAbsente(complet) : ligne(i, true);
+    }));
+  }
+
+  async function chargerFavoris() {
+    try {
+      JSON.parse(localStorage.getItem(CLE_LOCALE) || "[]").forEach((c) => favoris.add(c));
+    } catch {}
+    const local = "Favoris gardés sur cet appareil seulement.";
+    try {
+      const db = await window.claude?.use("db");
+      const user = await window.claude?.use("user");
+      const id = user && await user.id();
+      if (!db || !id) { signaler(local); return; }
+      const reference = db.collection("data/users/" + id).doc("favoris");
+      const contenu = await reference.get();
+      documentFavoris = reference;
+      if (contenu.exists) {
+        favoris.clear();
+        (contenu.data().chemins || []).forEach((c) => favoris.add(String(c)));
+        modifications.forEach((actif, c) => actif ? favoris.add(c) : favoris.delete(c));
+      }
+      if (modifications.size || (!contenu.exists && favoris.size)) enregistrer();
+      document.querySelectorAll(".etoile").forEach(peindreEtoile);
+      dessinerFavoris();
+      await chargerPosition(db.collection("data/users/" + id).doc("position")).catch(() => {});
+    } catch {
+      signaler(local);
+    }
+  }
+
+  function adopter(valeur) {
+    if (!valeur || !ESPACES[valeur.actif] || typeof valeur.espaces !== "object") return false;
+    positions = JSON.parse(JSON.stringify(valeur));
+    return true;
+  }
+
+  async function chargerPosition(reference) {
+    const contenu = await reference.get();
+    documentPosition = reference;
+    const distante = contenu.exists ? contenu.data() : null;
+    if (distante && !interagi && distante.quand > positions.quand && adopter(distante) && lignes.length) restaurer();
+  }
+
+  function memoriser() {
+    if (!lignes.length) return;
+    const recherche = $("recherche").value;
+    const vue = { y: Math.round(window.scrollY), nombre: affiches };
+    positions.espaces[positions.actif] = { dossier: chemin(courant), recherche, ...vue };
+    if (!recherche.trim()) vues.set(chemin(courant), vue);
+    clearTimeout(minuterie);
+    minuterie = setTimeout(sauver, 2000);
+  }
+
+  function sauver() {
+    const etat = JSON.stringify([positions.actif, positions.espaces]);
+    if (etat === dernierEnvoi || !interagi) return;
+    dernierEnvoi = etat;
+    positions.quand = Date.now();
+    const copie = JSON.parse(JSON.stringify(positions));
+    try { localStorage.setItem(CLE_POSITION, JSON.stringify(copie)); } catch {}
+    if (!documentPosition) return;
+    ecriturePosition = ecriturePosition.then(() => documentPosition.set(copie)).catch(() => {});
+  }
+
+  function peindreCoche(li) {
+    const choisi = selection.has(Number(li.dataset.i));
+    const coche = li.querySelector(".coche");
+    li.classList.toggle("choisi", choisi);
+    coche.textContent = choisi ? "✓" : "+";
+    coche.setAttribute("aria-pressed", choisi);
+  }
+
+  function ligne(i, avecParent) {
+    const li = document.createElement("li");
+    if (estDossier(i)) li.classList.add("dossier");
+    li.dataset.i = i;
+    const coche = document.createElement("button");
+    coche.type = "button";
+    coche.className = "coche";
+    coche.setAttribute("aria-label", "Sélectionner " + lignes[i][1]);
+    coche.addEventListener("click", () => {
+      if (selection.has(i)) selection.delete(i);
+      else selection.add(i);
+      peindreCoche(li);
+      document.querySelectorAll(`li[data-i="${i}"]`).forEach(peindreCoche);
+      majSelection();
+    });
+    const nom = document.createElement("button");
+    nom.type = "button";
+    nom.className = "nom";
+    const titre = document.createElement("span");
+    titre.className = "titre";
+    titre.textContent = lignes[i][1];
+    nom.append(titre);
+    const details = [];
+    if (avecParent) details.push(chemin(lignes[i][0]));
+    if (lignes[i][2] === -2) details.push("contenu non listé");
+    if (details.length) {
+      const detail = document.createElement("span");
+      detail.className = "detail";
+      detail.textContent = details.join(" · ");
+      nom.append(detail);
+    }
+    nom.addEventListener("click", () => {
+      if (estDossier(i)) ouvrir(i);
+      else copier([i]);
+    });
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.textContent = "Copier";
+    bouton.addEventListener("click", () => copier([i]));
+    li.append(coche, nom, etoile(chemin(i), lignes[i][1]), bouton);
+    peindreCoche(li);
+    return li;
+  }
+
+  function suite(avecParent) {
+    const lot = resultats.slice(affiches, affiches + PAS);
+    $("liste").append(...lot.map((i) => ligne(i, avecParent)));
+    affiches += lot.length;
+    $("plus").hidden = affiches >= resultats.length;
+  }
+
+  function montrer(avecParent) {
+    $("liste").replaceChildren();
+    affiches = 0;
+    suite(avecParent);
+    dessinerFavoris();
+  }
+
+  function defiler(vue) {
+    const avecParent = Boolean($("recherche").value.trim());
+    while (vue && affiches < Math.min(vue.nombre, resultats.length)) suite(avecParent);
+    window.scrollTo(0, vue ? vue.y : 0);
+  }
+
+  function peindreOnglets() {
+    document.querySelectorAll("#onglets button").forEach((bouton) => {
+      bouton.setAttribute("aria-pressed", bouton.dataset.espace === positions.actif);
+    });
+    $("recherche").placeholder = "Chercher dans " + (positions.actif === "d" ? "D:\\" : "ServOMorph");
+  }
+
+  function dessinerFil() {
+    const etapes = [];
+    for (let i = courant; i >= 0; i = lignes[i][0]) etapes.unshift(i);
+    $("fil").replaceChildren(...etapes.map((i) => {
+      const bouton = document.createElement("button");
+      bouton.type = "button";
+      bouton.textContent = i === 0 ? chemin(0) : lignes[i][1];
+      bouton.addEventListener("click", () => ouvrir(i));
+      return bouton;
+    }));
+  }
+
+  function afficherDossier(i, vue) {
+    courant = i;
+    $("recherche").value = "";
+    resultats = enfants.get(i) || [];
+    dessinerFil();
+    const omis = lignes[i][2];
+    let texte = resultats.length + " élément(s) · liste du " + lignes[0][3];
+    if (omis > 0) texte += " · " + omis + " fichier(s) non listé(s) ici";
+    if (omis === -2) texte = "Contenu non listé : seul le chemin du dossier est disponible.";
+    $("etat").textContent = texte;
+    montrer(false);
+    defiler(vue);
+  }
+
+  function afficherRecherche(mots) {
+    const portee = dedans[positions.actif];
+    const trouves = [];
+    for (let i = 1; i < lignes.length; i++) {
+      const nom = noms[i];
+      if (!portee[i] || i === racines[positions.actif] || !mots.some((mot) => nom.includes(mot))) continue;
+      const parent = cleDossier(lignes[i][0]);
+      if (!mots.every((mot) => nom.includes(mot) || parent.includes(mot))) continue;
+      let profondeur = 0;
+      for (let p = lignes[i][0]; p > 0; p = lignes[p][0]) profondeur++;
+      const rang = (favoris.has(chemin(i)) ? -10000 : 0) + (estDossier(i) ? 0 : 1000)
+        + (nom.startsWith(mots[mots.length - 1]) ? 0 : 100) + profondeur;
+      trouves.push([rang, i]);
+    }
+    trouves.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    resultats = trouves.map((t) => t[1]);
+    $("etat").textContent = resultats.length
+      ? resultats.length + " résultat(s) dans " + chemin(racines[positions.actif])
+      : "Aucun résultat. Essayez un seul mot ou l'autre onglet.";
+    montrer(true);
+  }
+
+  const motsSaisis = () => normaliser($("recherche").value).split(/\s+/).filter(Boolean);
+
+  function ouvrir(i) {
+    memoriser();
+    afficherDossier(i, vues.get(chemin(i)));
+    memoriser();
+  }
+
+  function chercher() {
+    if (!lignes.length) return;
+    const mots = motsSaisis();
+    if (mots.length) {
+      afficherRecherche(mots);
+      window.scrollTo(0, 0);
+    } else {
+      afficherDossier(courant, vues.get(chemin(courant)));
+    }
+    memoriser();
+  }
+
+  function restaurer() {
+    const etat = positions.espaces[positions.actif];
+    let i = etat ? trouver(etat.dossier) : -1;
+    if (i < 0) i = racines[positions.actif];
+    peindreOnglets();
+    if (etat && etat.recherche && etat.recherche.trim()) {
+      courant = i;
+      $("recherche").value = etat.recherche;
+      dessinerFil();
+      afficherRecherche(motsSaisis());
+      defiler(etat);
+    } else {
+      afficherDossier(i, etat);
+    }
+  }
+
+  function changerEspace(espace) {
+    if (!lignes.length) return;
+    memoriser();
+    if (espace === positions.actif) {
+      vues.delete(chemin(racines[espace]));
+      afficherDossier(racines[espace]);
+    } else {
+      positions.actif = espace;
+      restaurer();
+    }
+    memoriser();
+  }
+
+  function copier(indices) {
+    return copierTexte(indices.map(chemin).join("\n"));
+  }
+
+  async function copierTexte(texte) {
+    $("secours").hidden = true;
+    try {
+      await navigator.clipboard.writeText(texte);
+      $("message").textContent = "Copié :\n" + texte;
+    } catch {
+      $("message").textContent = "Copie refusée. Faites un appui long sur le texte, puis Copier.";
+      $("secours").value = texte;
+      $("secours").hidden = false;
+      $("secours").select();
+    }
+  }
+
+  function majSelection() {
+    const n = selection.size;
+    $("copier-selection").hidden = n === 0;
+    $("vider").hidden = n === 0;
+    $("copier-selection").textContent = "Copier la sélection (" + n + ")";
+  }
+
+  $("copier-selection").addEventListener("click", () => copier([...selection]));
+  $("copier-courant").addEventListener("click", () => copier([courant]));
+  $("vider").addEventListener("click", () => {
+    selection.clear();
+    majSelection();
+    document.querySelectorAll("li[data-i]").forEach(peindreCoche);
+  });
+  $("plus").addEventListener("click", () => {
+    suite(Boolean($("recherche").value.trim()));
+    memoriser();
+  });
+  document.querySelectorAll("#onglets button").forEach((bouton) => {
+    bouton.addEventListener("click", () => changerEspace(bouton.dataset.espace));
+  });
+  ["pointerdown", "keydown", "wheel", "touchstart"].forEach((type) => {
+    window.addEventListener(type, () => { interagi = true; }, { passive: true, capture: true });
+  });
+  window.addEventListener("scroll", memoriser, { passive: true });
+  window.addEventListener("pagehide", () => { memoriser(); sauver(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) sauver(); });
+  let attente;
+  $("recherche").addEventListener("input", () => {
+    clearTimeout(attente);
+    attente = setTimeout(chercher, 250);
+  });
+
+  history.scrollRestoration = "manual";
+  try { adopter(JSON.parse(localStorage.getItem(CLE_POSITION))); } catch {}
+  chargerFavoris();
+  fetch("arbre.json").then((reponse) => {
+    if (!reponse.ok) throw new Error(reponse.status);
+    return reponse.json();
+  }).then((donnees) => {
+    lignes = donnees;
+    noms = lignes.map((l) => normaliser(l[1]));
+    for (let i = 1; i < lignes.length; i++) {
+      const parent = lignes[i][0];
+      if (!enfants.has(parent)) enfants.set(parent, []);
+      enfants.get(parent).push(i);
+    }
+    racines.servomorph = Math.max(trouver(ESPACES.servomorph), 0);
+    for (const espace of Object.keys(ESPACES)) {
+      for (let i = 0; i < lignes.length; i++) {
+        dedans[espace][i] = i === racines[espace] || (i > 0 && dedans[espace][lignes[i][0]]);
+      }
+    }
+    const saisie = $("recherche").value;
+    restaurer();
+    if (saisie) {
+      $("recherche").value = saisie;
+      chercher();
+    }
+  }).catch(() => {
+    $("etat").textContent = "La liste n'a pas pu être chargée. Rechargez la page.";
+  });
+</script>
+</body>
+</html>

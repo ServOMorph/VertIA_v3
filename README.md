@@ -2,7 +2,9 @@
 
 Studio d'intelligence artificielle **100 % locale**, pensé pour les personnes qui débutent. On discute avec un assistant qui prépare les demandes (images, musiques, vidéos), on valide, et tout tourne sur son propre ordinateur.
 
-## État actuel (v0.10.0)
+## État actuel (v0.11.0)
+- Outils hors portail : galerie web des images et vidéos (port 5000), prolongation de vidéo, liste des chemins du disque (voir « Outils autonomes »).
+- Portail : voix Piper sur processeur, utilitaires texte et vision LFM3 (essais réels à faire), vidéo image vers vidéo sans description obligatoire, dossier de travail effacé après chaque livraison réussie.
 - File de générations commune sur `/image` et `/video` (images avant vidéos, annulation, progression), nouvelles tentatives automatiques et garde mémoire corrigée pour de longs runs ; la file ne survit pas à un redémarrage du portail, dont le rechargement automatique est désactivé par défaut ; file de nuit du 2026-11-25 livrée sans échec (48 images, 4 vidéos). Le veilleur relance l'entraînement de creation_llm après les générations.
 - Page `/image` (carte Image de l'accueil) : texte vers image ou image à partir de 1 à 3 références (mode `edit` de `image.generer`), génération réelle validée le 2026-11-21.
 - Modèles à la demande : plus aucun modèle chargé au démarrage ; l'interface ouverte réserve seulement le jeton GPU, gemma4:12b se charge à l'ouverture de la carte Discussion et se décharge avant toute génération. Chat repris dans la charte verte du portail.
@@ -113,6 +115,26 @@ Extension : un outil peut exposer `artifacts(result)` async et retourner une lis
 Les tests Python vérifient les octets, les en-têtes et les téléchargements partiels. Edge vérifie le déclenchement du lien et le nom proposé ; son téléchargement HTTP intercepté est annulé dans le montage sans serveur. Le téléchargement réel, les codecs audio/vidéo et l’ouverture de l’Explorateur restent dans les contrôles manuels.
 
 Pour ajouter une IA, implémenter le protocole `engines/base.py` (cycle de vie, santé et `MemoryNeeds`) et `tools/base.py` (nom, description, schéma compact, filtre `matches`, validation et exécution). Enregistrer les modules dans `build_services`, point d’assemblage ; le registre vérifie les doublons et le moteur, l’orchestrateur ne connaît aucun outil particulier. Les extensions et leurs clients se substituent dans les tests via `overrides`. API : `GET /api/outils`, cartes dans `GET /api/conversations/{id}`, `PATCH /api/actions/{id}`, `POST /api/actions/{id}/valider` ou `/annuler`, et `GET /api/actions/{id}/images/{index}`. Les événements `actions.maj` partagent le canal SSE.
+
+## Outils autonomes
+
+Ils tournent à côté du portail et ne chargent aucun modèle eux-mêmes.
+
+### Galerie web (port 5000)
+
+`.venv\Scripts\python.exe run_galerie.py` sert les images et vidéos de `D:\Schumfl` et de `outbox/` sur `http://127.0.0.1:5000` (`--dossier` répété pour d'autres dossiers, `--port`). Une clé d'accès est créée au premier démarrage dans `data/galerie/cle.txt` ; `--lien` affiche l'adresse qui connecte. Changer la clé (supprimer `cle.txt`, redémarrer) invalide les sessions ouvertes.
+
+La galerie permet de garder ou de supprimer un média. Supprimer le déplace dans `data/galerie/corbeille/` ; `data/galerie/journal.jsonl` consigne l'origine et la destination pour le restaurer à la main. Un fichier d'un dossier de travail (nom commençant par un point) modifié depuis moins de 15 minutes n'est pas supprimable.
+
+Si un tunnel pointe sur le port 5000, la galerie est joignable depuis Internet : seule la clé la protège. Le serveur ne redémarre pas seul après un redémarrage de Windows.
+
+### Vidéo longue
+
+`.venv\Scripts\python.exe outils\video_longue.py --source <video.mp4> --segments <1..20> --nom <nom>` prolonge une vidéo : dernière image, génération image vers vidéo par le portail (environ une heure par segment), et ainsi de suite, puis assemblage sans son dans `data/video_longue/<nom>/video_longue.mp4`. Le portail doit être démarré. Relancer la même commande reprend où elle s'est arrêtée. `--prompt-fichier` remplace la description de mouvement par défaut.
+
+### Chemins du disque
+
+`.venv\Scripts\python.exe outils\chemins\generer.py` produit la liste des chemins de `D:\` dans `data/chemins/arbre.json`, affichée par la page `outils/chemins/index.html` (publiée en artifact privé ; lien dans `_contexte/artifacts.md`). C'est un instantané : régénérer puis republier pour l'actualiser. Les dossiers à ne pas détailler sont lus dans `data/chemins/fermes.txt` (non versionné, obligatoire : un chemin relatif à `D:` par ligne).
 
 ## Documentation
 - [Architecture](_docs/architecture.md)

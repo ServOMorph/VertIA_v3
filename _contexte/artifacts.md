@@ -1,1 +1,2 @@
 Urgences GPU | https://claude.ai/artifact/Sd5B6vRBPtKSV5ZcpBRyFq | ordre d'urgence des sessions pour le jeton GPU | _docs/artifacts/urgences_gpu.html | MAJ 2026-11-16
+Chemins ServOMorph | https://claude.ai/artifact/DBVcY9JecoqcHsjBnqgGBd | copier au téléphone les chemins de D:\ (onglets D:\ et ServOMorph ; instantané : relancer outils/chemins/generer.py puis republier arbre.json) | outils/chemins/index.html, outils/chemins/generer.py | MAJ 2026-11-28

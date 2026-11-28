@@ -162,13 +162,19 @@ Attendre sa réponse écrite. Ne pas commencer la phase suivante sans confirmati
 - Vision : OCR et description d'image par LFM3-VL ; comparer avec qwen2.5vl pour le repérage de zones de la retouche dialoguée avant tout remplacement.
 - Licence LFM Open License v1.0 (usage commercial < 10 M$ de CA) à garder en tête avant toute distribution.
 - Tests : unitaires du moteur et du routage, puis benchmark à cas verrouillés (qualité et vitesse face à gemma4:12b sur les tâches routées).
+- État au 2026-11-28 : lot 1 commité (95dcd5a : moteur llama.cpp, capacités `texte.utilitaire`, `vision.lire`, `vision.decrire`, routage hors chat) ; benchmark à cas verrouillés prêt (`benchmarks/utilitaires_lfm3/`, 66 cas, simulation seule). Restent : essai réel par le portail, mesures sur GPU, comparaison pour le repérage de zones, intégration à l'interface.
 
 **⏸ Checkpoint** — Demander à l'utilisateur de faire `/compact` avant de continuer.
 Attendre sa réponse écrite. Ne pas commencer la phase suivante sans confirmation.
 
-## Actions ouvertes hors phase (classées du plus urgent au moins urgent, 2026-11-20)
+## Actions ouvertes hors phase (classées du plus urgent au moins urgent, 2026-11-28)
 Source unique des actions depuis le 2026-11-20 (signals et backlog y renvoient). Retirer un point une fois fait.
-0. Pré-entraînement creation_llm arrêté au pas 63085, pause GPU utilisateur active (2026-11-26) : sur « reprise GPU », constater un nouveau pas (`checkpoints_369m/log.csv`, `REPRISE_OK`) ; fermer les onglets VertIA et vérifier la VRAM sous le seuil libre.
+0. Galerie web (port 5000, joignable depuis Internet) : décider du renforcement (clé hors du lien, expiration des sessions, nouvelle clé) ; relancer `run_galerie.py` après un redémarrage de Windows ou l'arrêter si elle ne sert plus.
+0a. Retours utilisateur à recueillir (`tests_manuels.md`) : galerie sur téléphone, vidéo longue (raccords, mouvement, nombre de segments), artifact Chemins.
+0b. Essais réels par le portail redémarré le 2026-11-28 : voix Piper, utilitaires LFM3, puis benchmark 7-ter sous jeton (`benchmarks/utilitaires_lfm3/README.md`).
+0c. Sur la prochaine génération, constater que `outbox/.travail/<demande>/` disparaît après livraison. Les anciens dossiers de travail restent : parfois la seule copie.
+0d. Confirmer avec l'utilisateur la disparition des dossiers livrés d'anciennes générations (16 au 25) dans `outbox/vertia/` : aucune suppression de ce type trouvée dans le code du portail lu.
+0e. Pré-entraînement creation_llm en cours (pas 68820 au 2026-11-28 18:02) : à suivre jusqu'à sa fin (condition de la phase 11).
 1. Contrôles manuels à valider (`tests_manuels.md`) : retouche IA et logo (sections « Retouche IA et logo » et « Atelier dans le portail », Atelier v1 points 9 à 11), chargement du modèle à l'ouverture de Discussion, retouche dialoguée ; conditionne la fin de la phase 7-bis. Inclut la validation des références du gate (`benchmarks/retouche_gate/references.json`).
 2. Diffuser une fois la ligne d'usage du portail (`vertia_gen.py`) aux autres sessions : aucune autre session ne porte la consigne (constaté le 2026-11-21) ; VibeObs refuse de relayer, l'utilisateur choisit la voie du kit : règle mesurée (`_docs/benchmark_texte_methodes.md`) envoyée à VibeObs Général le 2026-11-21, inscrite en action P2 du kit (réponse reçue), section « IA locale et GPU » ajoutée au CLAUDE.md de VertIA le 2026-11-24, état des autres sessions non relevé depuis ; piste : capacité `chat.lot` (N invites, un jeton) pour supprimer le surcoût de 5 s par appel de texte (l'option `--note` n'existe pas dans `vertia_gen.py`) ; message à jean-luc-dariol (scan abandonné, images à la main, retouche IA disponible) ; trois validations utilisateur pour toucher le CLAUDE.md d'une autre session.
 3. Fermer les sessions creation_videos (migration validée en phase 6), creation_3d et WorldModel (abandonnés le 2026-11-20).
@@ -179,8 +185,11 @@ Source unique des actions depuis le 2026-11-20 (signals et backlog y renvoient).
 8. Blocage intermittent du portail (« signal timed out » sur `/image`, constaté le 2026-11-21 : serveur sans réponse, boucle inactive, connexions en CloseWait ; cause non identifiée) : au prochain cas, relever l'étape nommée par la page et l'avertissement `vertia.lag` du terminal de `run.py`, puis `py-spy dump --pid <pid du serveur>`.
 9. Licence Qwen Research de Qwen-Image 2.1 à lire avant tout usage commercial.
 10. Benchmark agents : tâches plus discriminantes, T1 OpenCode rejoué avec contrôle des fichiers.
+14. Vidéo longue : reprise bloquée si la réponse du portail se perd juste après la création d'une demande (clé d'idempotence côté portail) ; prompt visible en ligne de commande.
+15. Galerie : remplacement d'un fichier par un programme local entre contrôle et déplacement non couvert ; source de l'ancien artifact `outils/galerie/` non versionnée, à supprimer ou garder.
+16. Trier les anciennes sections de `tests_manuels.md` (phases 1 à 8 de l'ancienne roadmap).
 11. 9 dépôts avec travail non poussé : traité en phase 12 (archivage avant suppression).
-13. File de demandes non persistante au redémarrage du portail : rejeu des demandes interrompues à coder seulement si un plantage survient (décision du 2026-11-24 ; `run.py` sans rechargement par défaut depuis le 25/11) ; `tests/test_engine_lifecycle.py` dépend de l'ordre de collecte (`test_tools` d'abord).
+13. File de demandes non persistante au redémarrage du portail : rejeu des demandes interrompues à coder seulement si un plantage survient (décision du 2026-11-24 ; `run.py` sans rechargement par défaut depuis le 25/11)  ; dépendance à l'ordre de collecte de `tests/test_engine_lifecycle.py` corrigée le 2026-11-28.
 
 ## Phases 8 (modélisation 3D), 9 (animation 3D) et 10 (WorldModel) [ABANDONNÉ]
 - Décision utilisateur du 2026-11-20 : creation_3d et WorldModel arrêtés, les résultats montrant qu'aucun outil local n'est assez performant pour la machine (RTX 4060 8 Go). Aucune migration ; les projets sont traités en phase 12.

@@ -3,6 +3,18 @@
 Règle : jamais deux exécutants sur les mêmes fichiers en même temps. Claude intègre et commite seul.
 
 ## En cours
+- 2026-11-28 · Codex · galerie_vedette : vidéos longues en premier avec badge, copie du résultat dans outbox/video_longue ; livré, relu par Claude, 75 tests rejoués verts, galerie redémarrée, non commité.
+- 2026-11-28 · Codex · livraison_nettoyage : suppression du dossier de travail après livraison réussie ; livré, relu par Claude, 113 tests rejoués verts, actif après redémarrage du portail, non commité.
+- 2026-11-28 · Codex · galerie_doublons : une vignette par contenu, Garder et Supprimer sur tous les exemplaires ; livré, relu par Claude, 54 tests rejoués verts, galerie redémarrée, non commité.
+- 2026-11-28 · Codex · galerie_chemin : bouton Copier le chemin dans la visionneuse ; livré, relu par Claude, 41 tests rejoués verts, galerie redémarrée, non commité.
+- 2026-11-28 · Codex · bench_utilitaires : benchmark à cas verrouillés de la phase 7-ter (benchmarks/utilitaires_lfm3/, outils/bench_utilitaires.py, test), sans GPU ; livré, 25 tests et simulation rejoués par Claude, aucune mesure réelle, non commité (brief bench_utilitaires).
+- 2026-11-28 · Codex lecture seule · revue_galerie : 3 défauts hauts, 7 moyens ; rapport dans _codex/runs/*revue_galerie*.
+- 2026-11-28 · Codex · correctifs_revue : points non disruptifs de la revue (galerie, vidéo longue) ; livré, relu par Claude, 58 tests rejoués verts, galerie redémarrée, non commité.
+- 2026-11-28 · Codex · galerie_travail : médias des dossiers à point réaffichés, suppression bloquée 15 min ; livré, relu par Claude, 32 tests rejoués verts, non commité (brief galerie_travail).
+- 2026-11-28 · Codex · galerie_accueil : écran Entrer et charte VertIA ; livré, relu par Claude, 28 tests rejoués verts, non commité (brief galerie_accueil).
+- 2026-11-28 · Codex · galerie_tri : boutons Garder et Supprimer (corbeille, confirmation) sur outils/galerie_serveur/, run_galerie.py, tests ; livré, relu par Claude (brief galerie_tri).
+- 2026-11-27 · Codex · galerie_serveur : serveur web port 5000 (outils/galerie_serveur/, run_galerie.py, tests/test_galerie_serveur.py) ; livré par Codex, relu par Claude, 14 tests rejoués verts, non commité (brief galerie_serveur).
+- 2026-11-27 · Codex · video_longue : outil outils/video_longue.py (boucle dernière image vers i2v) et tests synthétiques ; livré par Codex, relu par Claude, 10 tests rejoués verts, non commité, aucun essai réel (brief video_longue).
 - 2026-11-27 · Codex · phase 7-ter lot 1 : moteur `llamacpp` (lfm3_texte, lfm3_vision), module `utilitaires` (`texte.utilitaire`, `vision.lire`, `vision.decrire`), tests simulés ; fichiers : `src/vertia/engines/llamacpp.py`, `src/vertia/config.py`, `modules/utilitaires/`, `tests/test_engine_llamacpp.py`, `tests/test_module_utilitaires.py`, `_docs/architecture_portail.md` (brief p7ter_lfm3).
 - Codex high : phase 7 lot 1 (arbitre : jeton conservé si déchargement en échec, fermeture du lifespan, module `chat` et `chat.generer`) livré à la limite d'usage ; fins de ligne de reponse_1.md et test Atelier corrigés par Claude ; commit 10fc1f5 (brief p7_module, 2026-11-18).
 - Codex high : phase 7 lot 2 (fonctions IA_V7 : /help /write /rgpd + benchmark, export typé, capture, changement de modèle, double-clic) interrompu deux fois par la limite d'usage ; terminé par Claude (FileStore.save_text hors périmètre du brief, migration du type texte, texte servi en text/plain) ; 929 tests, UI Node verts ; commit 0e20dc3 (briefs p7_ia_v7 et p7_ia_v7_suite, 2026-11-18).

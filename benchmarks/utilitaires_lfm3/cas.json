@@ -1,0 +1,1854 @@
+{
+  "version": 1,
+  "cas": [
+    {
+      "id": "titre-01",
+      "tache": "titre",
+      "attendu": {
+        "obligatoires": [
+          [
+            "vélo",
+            "vélos"
+          ],
+          [
+            "atelier",
+            "réparation"
+          ]
+        ],
+        "interdits": [
+          "vente"
+        ],
+        "mots": [
+          1,
+          5
+        ]
+      },
+      "exemple": "Atelier de réparation vélo",
+      "prompt": "La mairie ouvre un atelier pour apprendre à réparer les vélos. L'inscription est gratuite.",
+      "lecture_humaine": [
+        "Vérifier que le titre cible le sujet principal."
+      ]
+    },
+    {
+      "id": "titre-02",
+      "tache": "titre",
+      "attendu": {
+        "obligatoires": [
+          [
+            "eau",
+            "arrosage"
+          ],
+          [
+            "restrictions",
+            "restriction",
+            "limitation"
+          ]
+        ],
+        "interdits": [
+          "inondation"
+        ],
+        "mots": [
+          1,
+          5
+        ]
+      },
+      "exemple": "Restrictions d’eau au village",
+      "prompt": "Après trois semaines sans pluie, le village limite l'arrosage des jardins pour économiser l'eau.",
+      "lecture_humaine": [
+        "Vérifier que le titre cible le sujet principal."
+      ]
+    },
+    {
+      "id": "titre-03",
+      "tache": "titre",
+      "attendu": {
+        "obligatoires": [
+          [
+            "prêt",
+            "emprunt"
+          ],
+          [
+            "jeux"
+          ]
+        ],
+        "interdits": [
+          "vente"
+        ],
+        "mots": [
+          1,
+          5
+        ]
+      },
+      "exemple": "Prêt de jeux",
+      "prompt": "La bibliothèque prête désormais des jeux de société aux abonnés, pour une durée de quinze jours.",
+      "lecture_humaine": [
+        "Vérifier que le titre cible le sujet principal."
+      ]
+    },
+    {
+      "id": "titre-04",
+      "tache": "titre",
+      "attendu": {
+        "obligatoires": [
+          [
+            "sauvegarde",
+            "sauvegardes"
+          ],
+          [
+            "photos",
+            "disque"
+          ]
+        ],
+        "interdits": [
+          "impression"
+        ],
+        "mots": [
+          1,
+          5
+        ]
+      },
+      "exemple": "Sauvegarde automatique des photos",
+      "prompt": "Je veux apprendre à sauvegarder automatiquement mes photos sur un disque externe.",
+      "lecture_humaine": [
+        "Vérifier que le titre cible le sujet principal."
+      ]
+    },
+    {
+      "id": "titre-05",
+      "tache": "titre",
+      "attendu": {
+        "obligatoires": [
+          [
+            "concert"
+          ],
+          [
+            "déplacement",
+            "déplacé",
+            "changement",
+            "théâtre"
+          ]
+        ],
+        "interdits": [
+          "annulation",
+          "annulé"
+        ],
+        "mots": [
+          1,
+          5
+        ]
+      },
+      "exemple": "Déplacement du concert",
+      "prompt": "Le prochain concert du chœur a été déplacé de la salle municipale au théâtre.",
+      "lecture_humaine": [
+        "Vérifier que le titre cible le sujet principal."
+      ]
+    },
+    {
+      "id": "titre-06",
+      "tache": "titre",
+      "attendu": {
+        "obligatoires": [
+          [
+            "potager",
+            "jardin"
+          ],
+          [
+            "toit",
+            "école"
+          ]
+        ],
+        "interdits": [
+          "parking"
+        ],
+        "mots": [
+          1,
+          5
+        ]
+      },
+      "exemple": "Potager sur le toit",
+      "prompt": "Un potager partagé sera installé sur le toit de l'école. Les élèves planteront des légumes au printemps.",
+      "lecture_humaine": [
+        "Vérifier que le titre cible le sujet principal."
+      ]
+    },
+    {
+      "id": "titre-07",
+      "tache": "titre",
+      "attendu": {
+        "obligatoires": [
+          [
+            "étiquettes",
+            "étiquetage"
+          ],
+          [
+            "confitures",
+            "confiture"
+          ]
+        ],
+        "interdits": [
+          "fromage"
+        ],
+        "mots": [
+          1,
+          5
+        ]
+      },
+      "exemple": "Étiquettes de confitures",
+      "prompt": "Je prépare des étiquettes pour distinguer les confitures de mûres et de prunes.",
+      "lecture_humaine": [
+        "Vérifier que le titre cible le sujet principal."
+      ]
+    },
+    {
+      "id": "titre-08",
+      "tache": "titre",
+      "attendu": {
+        "obligatoires": [
+          [
+            "bus"
+          ],
+          [
+            "8"
+          ]
+        ],
+        "interdits": [
+          "grève"
+        ],
+        "mots": [
+          1,
+          5
+        ]
+      },
+      "exemple": "Retour du bus 8",
+      "prompt": "La ligne de bus 8 reprend son trajet habituel dès lundi après la fin des travaux.",
+      "lecture_humaine": [
+        "Vérifier que le titre cible le sujet principal."
+      ]
+    },
+    {
+      "id": "titre-09",
+      "tache": "titre",
+      "attendu": {
+        "obligatoires": [
+          [
+            "étoiles",
+            "astronomie"
+          ],
+          [
+            "photo",
+            "photographie",
+            "photographier"
+          ]
+        ],
+        "interdits": [
+          "soleil"
+        ],
+        "mots": [
+          1,
+          5
+        ]
+      },
+      "exemple": "Photographie nocturne des étoiles",
+      "prompt": "Le club photo propose une sortie de nuit pour photographier les étoiles loin de la ville.",
+      "lecture_humaine": [
+        "Vérifier que le titre cible le sujet principal."
+      ]
+    },
+    {
+      "id": "titre-10",
+      "tache": "titre",
+      "attendu": {
+        "obligatoires": [
+          [
+            "livres"
+          ],
+          [
+            "armoire",
+            "partage",
+            "partagée",
+            "échange"
+          ]
+        ],
+        "interdits": [
+          "vente"
+        ],
+        "mots": [
+          1,
+          5
+        ]
+      },
+      "exemple": "Armoire à livres partagée",
+      "prompt": "Les habitants peuvent déposer les livres en bon état dans une armoire ouverte à tous sur la place.",
+      "lecture_humaine": [
+        "Vérifier que le titre cible le sujet principal."
+      ]
+    },
+    {
+      "id": "titre-11",
+      "tache": "titre",
+      "attendu": {
+        "obligatoires": [
+          [
+            "four",
+            "boulangerie"
+          ],
+          [
+            "retard",
+            "panne"
+          ]
+        ],
+        "interdits": [
+          "incendie"
+        ],
+        "mots": [
+          1,
+          5
+        ]
+      },
+      "exemple": "Panne du four",
+      "prompt": "Une panne du four retarde la cuisson des pains. La boulangerie ouvrira à dix heures.",
+      "lecture_humaine": [
+        "Vérifier que le titre cible le sujet principal."
+      ]
+    },
+    {
+      "id": "titre-12",
+      "tache": "titre",
+      "attendu": {
+        "obligatoires": [
+          [
+            "bac"
+          ],
+          [
+            "traversée",
+            "pont",
+            "navette"
+          ]
+        ],
+        "interdits": [
+          "train"
+        ],
+        "mots": [
+          1,
+          5
+        ]
+      },
+      "exemple": "Traversée provisoire en bac",
+      "prompt": "Pour la traversée du fleuve, le bac remplace provisoirement le pont fermé pour inspection.",
+      "lecture_humaine": [
+        "Vérifier que le titre cible le sujet principal."
+      ]
+    },
+    {
+      "id": "resume-01",
+      "tache": "resume",
+      "attendu": {
+        "obligatoires": [
+          [
+            "samedi"
+          ],
+          [
+            "marché"
+          ],
+          [
+            "gare"
+          ]
+        ],
+        "interdits": [
+          "dimanche"
+        ],
+        "mots": [
+          8,
+          55
+        ],
+        "phrases": 1
+      },
+      "exemple": "Samedi, le marché se tiendra devant la gare aux horaires habituels à cause des travaux.",
+      "prompt": "Le marché change de place samedi. En raison des travaux, les stands s'installeront devant la gare. Les horaires restent les mêmes.",
+      "options": {
+        "phrases": 1
+      },
+      "lecture_humaine": [
+        "Vérifier la fidélité au texte et la couverture des faits essentiels."
+      ]
+    },
+    {
+      "id": "resume-02",
+      "tache": "resume",
+      "attendu": {
+        "obligatoires": [
+          [
+            "refuge"
+          ],
+          [
+            "abreuvoirs"
+          ],
+          [
+            "bénévoles"
+          ],
+          [
+            "ombre"
+          ]
+        ],
+        "interdits": [
+          "automatisé"
+        ],
+        "mots": [
+          8,
+          55
+        ],
+        "phrases": 2
+      },
+      "exemple": "Le refuge a installé des abreuvoirs à l'ombre. Les bénévoles les rempliront deux fois par jour.",
+      "prompt": "Le refuge a installé des abreuvoirs à l'ombre. Les bénévoles les rempliront matin et soir. Aucune irrigation automatique n'est prévue.",
+      "options": {
+        "phrases": 2
+      },
+      "lecture_humaine": [
+        "Vérifier la fidélité au texte et la couverture des faits essentiels."
+      ]
+    },
+    {
+      "id": "resume-03",
+      "tache": "resume",
+      "attendu": {
+        "obligatoires": [
+          [
+            "jeudi"
+          ],
+          [
+            "vendredi"
+          ],
+          [
+            "piscine"
+          ]
+        ],
+        "interdits": [
+          "annulés"
+        ],
+        "mots": [
+          8,
+          55
+        ],
+        "phrases": 1
+      },
+      "exemple": "La piscine ferme jeudi pour remplacer une pompe et reporte les cours à vendredi aux mêmes heures.",
+      "prompt": "La piscine ferme jeudi pour remplacer une pompe. Les cours du jeudi auront lieu vendredi, aux mêmes heures.",
+      "options": {
+        "phrases": 1
+      },
+      "lecture_humaine": [
+        "Vérifier la fidélité au texte et la couverture des faits essentiels."
+      ]
+    },
+    {
+      "id": "resume-04",
+      "tache": "resume",
+      "attendu": {
+        "obligatoires": [
+          [
+            "sculptures"
+          ],
+          [
+            "mai"
+          ],
+          [
+            "septembre"
+          ]
+        ],
+        "interdits": [
+          "fermeture"
+        ],
+        "mots": [
+          8,
+          55
+        ],
+        "phrases": 2
+      },
+      "exemple": "Le musée prête trois sculptures pour une exposition itinérante. Elles seront absentes de mai à septembre.",
+      "prompt": "Le musée prête trois sculptures à une exposition itinérante. Les œuvres partiront en mai et rentreront en septembre. Leur salle reste ouverte.",
+      "options": {
+        "phrases": 2
+      },
+      "lecture_humaine": [
+        "Vérifier la fidélité au texte et la couverture des faits essentiels."
+      ]
+    },
+    {
+      "id": "resume-05",
+      "tache": "resume",
+      "attendu": {
+        "obligatoires": [
+          [
+            "avril"
+          ],
+          [
+            "recyclé"
+          ],
+          [
+            "journal"
+          ]
+        ],
+        "interdits": [
+          "augmentation"
+        ],
+        "mots": [
+          8,
+          55
+        ],
+        "phrases": 1
+      },
+      "exemple": "Dès avril, le journal municipal mensuel sera imprimé sur papier recyclé au même prix.",
+      "prompt": "Le journal municipal sera imprimé sur papier recyclé dès avril. Il continuera à paraître chaque mois. Le changement de papier n'augmente pas son prix.",
+      "options": {
+        "phrases": 1
+      },
+      "lecture_humaine": [
+        "Vérifier la fidélité au texte et la couverture des faits essentiels."
+      ]
+    },
+    {
+      "id": "resume-06",
+      "tache": "resume",
+      "attendu": {
+        "obligatoires": [
+          [
+            "fuite"
+          ],
+          [
+            "atelier",
+            "local"
+          ],
+          [
+            "analyses",
+            "tests"
+          ]
+        ],
+        "interdits": [
+          "démolition"
+        ],
+        "mots": [
+          8,
+          55
+        ],
+        "phrases": 2
+      },
+      "exemple": "Une fuite a coupé l'eau dans l'atelier et a été réparée. Le local rouvrira après les analyses de l'eau.",
+      "prompt": "Une fuite a coupé l'eau dans l'atelier. La réparation est terminée, mais l'eau doit être testée. Le local rouvrira après les analyses.",
+      "options": {
+        "phrases": 2
+      },
+      "lecture_humaine": [
+        "Vérifier la fidélité au texte et la couverture des faits essentiels."
+      ]
+    },
+    {
+      "id": "resume-07",
+      "tache": "resume",
+      "attendu": {
+        "obligatoires": [
+          [
+            "jury"
+          ],
+          [
+            "affiches"
+          ],
+          [
+            "cinq",
+            "5"
+          ]
+        ],
+        "interdits": [
+          "vainqueur désigné"
+        ],
+        "mots": [
+          8,
+          55
+        ],
+        "phrases": 1
+      },
+      "exemple": "Le jury a retenu cinq des vingt affiches pour l'exposition et n'a choisi aucun gagnant.",
+      "prompt": "Le jury a reçu vingt affiches. Il en a retenu cinq pour l'exposition, sans désigner de gagnant.",
+      "options": {
+        "phrases": 1
+      },
+      "lecture_humaine": [
+        "Vérifier la fidélité au texte et la couverture des faits essentiels."
+      ]
+    },
+    {
+      "id": "resume-08",
+      "tache": "resume",
+      "attendu": {
+        "obligatoires": [
+          [
+            "randonnée"
+          ],
+          [
+            "gymnase"
+          ],
+          [
+            "repas",
+            "pique-nique"
+          ]
+        ],
+        "interdits": [
+          "annulée"
+        ],
+        "mots": [
+          8,
+          55
+        ],
+        "phrases": 2
+      },
+      "exemple": "La randonnée du matin est maintenue malgré la pluie. Le pique-nique se tiendra au gymnase et chacun apporte son repas.",
+      "prompt": "La randonnée du matin est maintenue malgré la pluie. Le pique-nique prévu dehors est déplacé dans le gymnase. Les participants doivent apporter leur repas.",
+      "options": {
+        "phrases": 2
+      },
+      "lecture_humaine": [
+        "Vérifier la fidélité au texte et la couverture des faits essentiels."
+      ]
+    },
+    {
+      "id": "resume-09",
+      "tache": "resume",
+      "attendu": {
+        "obligatoires": [
+          [
+            "dimanche"
+          ],
+          [
+            "boîte"
+          ],
+          [
+            "livres"
+          ]
+        ],
+        "interdits": [
+          "fermeture définitive"
+        ],
+        "mots": [
+          8,
+          55
+        ],
+        "phrases": 1
+      },
+      "exemple": "La boîte permet de rendre les livres le dimanche, tandis que les emprunts suivent les horaires d'ouverture.",
+      "prompt": "Une boîte de retours permet de rendre les livres le dimanche. Les emprunts restent possibles uniquement pendant les horaires d'ouverture.",
+      "options": {
+        "phrases": 1
+      },
+      "lecture_humaine": [
+        "Vérifier la fidélité au texte et la couverture des faits essentiels."
+      ]
+    },
+    {
+      "id": "resume-10",
+      "tache": "resume",
+      "attendu": {
+        "obligatoires": [
+          [
+            "juin"
+          ],
+          [
+            "passerelle"
+          ],
+          [
+            "détour"
+          ]
+        ],
+        "interdits": [
+          "septembre"
+        ],
+        "mots": [
+          8,
+          55
+        ],
+        "phrases": 2
+      },
+      "exemple": "Le chantier commence en juin et une passerelle maintiendra l'accès piéton. Les voitures devront faire un détour.",
+      "prompt": "Le chantier du chemin commence en juin. L'accès piéton sera maintenu par une passerelle. Les voitures devront faire un détour.",
+      "options": {
+        "phrases": 2
+      },
+      "lecture_humaine": [
+        "Vérifier la fidélité au texte et la couverture des faits essentiels."
+      ]
+    },
+    {
+      "id": "resume-11",
+      "tache": "resume",
+      "attendu": {
+        "obligatoires": [
+          [
+            "quatre",
+            "4"
+          ],
+          [
+            "mercredi"
+          ],
+          [
+            "guichet"
+          ]
+        ],
+        "interdits": [
+          "complet"
+        ],
+        "mots": [
+          8,
+          55
+        ],
+        "phrases": 1
+      },
+      "exemple": "Il reste quatre places à l'atelier, sur inscription au guichet avant mercredi.",
+      "prompt": "L'atelier accepte douze participants. Les huit premières places sont déjà prises. L'inscription se fait au guichet avant mercredi.",
+      "options": {
+        "phrases": 1
+      },
+      "lecture_humaine": [
+        "Vérifier la fidélité au texte et la couverture des faits essentiels."
+      ]
+    },
+    {
+      "id": "resume-12",
+      "tache": "resume",
+      "attendu": {
+        "obligatoires": [
+          [
+            "tilleuls"
+          ],
+          [
+            "novembre"
+          ],
+          [
+            "parc"
+          ],
+          [
+            "cour"
+          ]
+        ],
+        "interdits": [
+          "sapins"
+        ],
+        "mots": [
+          8,
+          55
+        ],
+        "phrases": 2
+      },
+      "exemple": "La mairie a commandé trente tilleuls à planter en novembre. Vingt iront dans le parc et dix dans la cour.",
+      "prompt": "La mairie a commandé trente tilleuls. Vingt seront plantés dans le parc et dix dans la cour. La plantation commence en novembre.",
+      "options": {
+        "phrases": 2
+      },
+      "lecture_humaine": [
+        "Vérifier la fidélité au texte et la couverture des faits essentiels."
+      ]
+    },
+    {
+      "id": "extraction-01",
+      "tache": "extraction",
+      "attendu": {
+        "valeur": {
+          "reference": "AX-15",
+          "montant": 62.4,
+          "echeance": null
+        }
+      },
+      "exemple": "{\"reference\": \"AX-15\", \"montant\": 62.4, \"echeance\": null}",
+      "prompt": "Bon fictif AX-15. Montant en euros, sous forme de nombre : 62,40. Aucune échéance indiquée.",
+      "options": {
+        "cles": [
+          "reference",
+          "montant",
+          "echeance"
+        ]
+      }
+    },
+    {
+      "id": "extraction-02",
+      "tache": "extraction",
+      "attendu": {
+        "valeur": {
+          "lieu": "dépôt Lune",
+          "date": "14 juin 2032",
+          "heure": 9
+        }
+      },
+      "exemple": "{\"lieu\": \"dépôt Lune\", \"date\": \"14 juin 2032\", \"heure\": 9}",
+      "prompt": "Livraison au dépôt Lune, le 14 juin 2032, à 9 h. Relever le lieu, la date écrite et l'heure entière.",
+      "options": {
+        "cles": [
+          "lieu",
+          "date",
+          "heure"
+        ]
+      }
+    },
+    {
+      "id": "extraction-03",
+      "tache": "extraction",
+      "attendu": {
+        "valeur": {
+          "carnets": 3,
+          "classeurs": 0,
+          "couleur": null
+        }
+      },
+      "exemple": "{\"carnets\": 3, \"classeurs\": 0, \"couleur\": null}",
+      "prompt": "Commande de 3 carnets et de 0 classeurs. La couleur des carnets n'est pas précisée. Les quantités sont des nombres.",
+      "options": {
+        "cles": [
+          "carnets",
+          "classeurs",
+          "couleur"
+        ]
+      }
+    },
+    {
+      "id": "extraction-04",
+      "tache": "extraction",
+      "attendu": {
+        "valeur": {
+          "lot": "ÉTOILE",
+          "poids_prevu": 10,
+          "poids_mesure": 8.5
+        }
+      },
+      "exemple": "{\"lot\": \"ÉTOILE\", \"poids_prevu\": 10, \"poids_mesure\": 8.5}",
+      "prompt": "Pour le lot ÉTOILE, le poids prévu était 10 kg, le poids mesuré est 8,5 kg. Donner les poids en nombres, sans unité.",
+      "options": {
+        "cles": [
+          "lot",
+          "poids_prevu",
+          "poids_mesure"
+        ]
+      }
+    },
+    {
+      "id": "extraction-05",
+      "tache": "extraction",
+      "attendu": {
+        "valeur": {
+          "code": "ZZ-0489",
+          "valide": true,
+          "livraison": false
+        }
+      },
+      "exemple": "{\"code\": \"ZZ-0489\", \"valide\": true, \"livraison\": false}",
+      "prompt": "Le formulaire fictif ZZ-0489 est validé et l'option livraison est désactivée. Donner le code en texte et les deux états en booléens JSON.",
+      "options": {
+        "cles": [
+          "code",
+          "valide",
+          "livraison"
+        ]
+      }
+    },
+    {
+      "id": "extraction-06",
+      "tache": "extraction",
+      "attendu": {
+        "valeur": {
+          "projet": "Nacre-17",
+          "budget_final": 125
+        }
+      },
+      "exemple": "{\"projet\": \"Nacre-17\", \"budget_final\": 125}",
+      "prompt": "Nacre-17 est le projet. Son budget initial était 90 euros, puis il a été porté à 125 euros. Donner le budget final sous forme de nombre.",
+      "options": {
+        "cles": [
+          "projet",
+          "budget_final"
+        ]
+      }
+    },
+    {
+      "id": "extraction-07",
+      "tache": "extraction",
+      "attendu": {
+        "valeur": {
+          "produit": "Noisettes grillées",
+          "origine": "Îlot Brume",
+          "date_recolte": null
+        }
+      },
+      "exemple": "{\"produit\": \"Noisettes grillées\", \"origine\": \"Îlot Brume\", \"date_recolte\": null}",
+      "prompt": "Étiquette du bac : « Noisettes grillées ». L'origine indiquée est « Îlot Brume ». La date de récolte est absente.",
+      "options": {
+        "cles": [
+          "produit",
+          "origine",
+          "date_recolte"
+        ]
+      }
+    },
+    {
+      "id": "extraction-08",
+      "tache": "extraction",
+      "attendu": {
+        "valeur": {
+          "code": "0072",
+          "siege": "B-12",
+          "prix": 19
+        }
+      },
+      "exemple": "{\"code\": \"0072\", \"siege\": \"B-12\", \"prix\": 19}",
+      "prompt": "Le billet a le code imprimé « 0072 » à garder comme texte. Le siège est « B-12 » et le prix est de 19 euros, sous forme de nombre.",
+      "options": {
+        "cles": [
+          "code",
+          "siege",
+          "prix"
+        ]
+      }
+    },
+    {
+      "id": "extraction-09",
+      "tache": "extraction",
+      "attendu": {
+        "valeur": {
+          "dossier": "Orbe",
+          "date_fermeture": "2 août 2031",
+          "responsable": "Luz Mirlifée"
+        }
+      },
+      "exemple": "{\"dossier\": \"Orbe\", \"date_fermeture\": \"2 août 2031\", \"responsable\": \"Luz Mirlifée\"}",
+      "prompt": "Le dossier Orbe est fermé le 2 août 2031. Son responsable est le personnage fictif « Luz Mirlifée ».",
+      "options": {
+        "cles": [
+          "dossier",
+          "date_fermeture",
+          "responsable"
+        ]
+      }
+    },
+    {
+      "id": "extraction-10",
+      "tache": "extraction",
+      "attendu": {
+        "valeur": {
+          "instrument": "Thermomètre boréal",
+          "temperature": -4.5,
+          "identifiant": null
+        }
+      },
+      "exemple": "{\"instrument\": \"Thermomètre boréal\", \"temperature\": -4.5, \"identifiant\": null}",
+      "prompt": "Instrument : « Thermomètre boréal ». Température lue : -4,5 degrés, à relever sous forme de nombre. Aucun identifiant d'instrument.",
+      "options": {
+        "cles": [
+          "instrument",
+          "temperature",
+          "identifiant"
+        ]
+      }
+    },
+    {
+      "id": "extraction-11",
+      "tache": "extraction",
+      "attendu": {
+        "valeur": {
+          "kit": "Écho",
+          "pinces": 2,
+          "pile": false,
+          "housse": null
+        }
+      },
+      "exemple": "{\"kit\": \"Écho\", \"pinces\": 2, \"pile\": false, \"housse\": null}",
+      "prompt": "Le kit « Écho » contient 2 pinces. Il ne contient pas de pile et la présence d'une housse n'est pas renseignée. Donner le nombre de pinces et, si connu, un booléen pour chaque accessoire.",
+      "options": {
+        "cles": [
+          "kit",
+          "pinces",
+          "pile",
+          "housse"
+        ]
+      }
+    },
+    {
+      "id": "extraction-12",
+      "tache": "extraction",
+      "attendu": {
+        "valeur": {
+          "quai": "D",
+          "heure": 16
+        }
+      },
+      "exemple": "{\"quai\": \"D\", \"heure\": 16}",
+      "prompt": "Brouillon : quai B, départ 15 h. Rectificatif : quai D, départ à 16 h. Extraire uniquement le quai définitif (lettre) et l'heure entière définitive.",
+      "options": {
+        "cles": [
+          "quai",
+          "heure"
+        ]
+      }
+    },
+    {
+      "id": "choix_outil-01",
+      "tache": "choix_outil",
+      "attendu": {
+        "valeur": "creer_image"
+      },
+      "exemple": "creer_image",
+      "prompt": "Imagine une illustration d'un cerf volant au-dessus d'une plage, en style gravure.",
+      "options": {
+        "outils": [
+          "creer_image",
+          "retoucher_image",
+          "creer_video"
+        ],
+        "descriptions": {
+          "creer_image": "Créer une image originale à partir d'une description.",
+          "retoucher_image": "Modifier une image existante d'après une consigne.",
+          "creer_video": "Produire une séquence vidéo animée."
+        }
+      }
+    },
+    {
+      "id": "choix_outil-02",
+      "tache": "choix_outil",
+      "attendu": {
+        "valeur": "retoucher_image"
+      },
+      "exemple": "retoucher_image",
+      "prompt": "Sur la photo déjà fournie, peins la porte en bleu sans toucher au mur.",
+      "options": {
+        "outils": [
+          "creer_image",
+          "decrire_image",
+          "retoucher_image"
+        ],
+        "descriptions": {
+          "creer_image": "Créer une image originale à partir d'une description.",
+          "decrire_image": "Décrire visuellement une image existante.",
+          "retoucher_image": "Modifier une image existante d'après une consigne."
+        }
+      }
+    },
+    {
+      "id": "choix_outil-03",
+      "tache": "choix_outil",
+      "attendu": {
+        "valeur": "lire_image"
+      },
+      "exemple": "lire_image",
+      "prompt": "Recopie mot pour mot la petite affiche photographiée, accents compris.",
+      "options": {
+        "outils": [
+          "transcrire_audio",
+          "lire_image",
+          "decrire_image"
+        ],
+        "descriptions": {
+          "transcrire_audio": "Convertir en texte les paroles d'un enregistrement.",
+          "lire_image": "Recopier le texte qui figure sur une image.",
+          "decrire_image": "Décrire visuellement une image existante."
+        }
+      }
+    },
+    {
+      "id": "choix_outil-04",
+      "tache": "choix_outil",
+      "attendu": {
+        "valeur": "decrire_image"
+      },
+      "exemple": "decrire_image",
+      "prompt": "Dis-moi quels objets sont visibles sur cette photo de cuisine.",
+      "options": {
+        "outils": [
+          "decrire_image",
+          "lire_image",
+          "retoucher_image"
+        ],
+        "descriptions": {
+          "decrire_image": "Décrire visuellement une image existante.",
+          "lire_image": "Recopier le texte qui figure sur une image.",
+          "retoucher_image": "Modifier une image existante d'après une consigne."
+        }
+      }
+    },
+    {
+      "id": "choix_outil-05",
+      "tache": "choix_outil",
+      "attendu": {
+        "valeur": "creer_video"
+      },
+      "exemple": "creer_video",
+      "prompt": "Fabrique un plan animé de cinq secondes où une feuille descend en tournant.",
+      "options": {
+        "outils": [
+          "creer_image",
+          "creer_musique",
+          "creer_video"
+        ],
+        "descriptions": {
+          "creer_image": "Créer une image originale à partir d'une description.",
+          "creer_musique": "Composer et produire un morceau de musique.",
+          "creer_video": "Produire une séquence vidéo animée."
+        }
+      }
+    },
+    {
+      "id": "choix_outil-06",
+      "tache": "choix_outil",
+      "attendu": {
+        "valeur": "creer_musique"
+      },
+      "exemple": "creer_musique",
+      "prompt": "Compose un jingle de vingt secondes, joué au marimba, sans paroles.",
+      "options": {
+        "outils": [
+          "lire_a_voix",
+          "creer_musique",
+          "creer_video"
+        ],
+        "descriptions": {
+          "lire_a_voix": "Convertir un texte fourni en parole.",
+          "creer_musique": "Composer et produire un morceau de musique.",
+          "creer_video": "Produire une séquence vidéo animée."
+        }
+      }
+    },
+    {
+      "id": "choix_outil-07",
+      "tache": "choix_outil",
+      "attendu": {
+        "valeur": "lire_a_voix"
+      },
+      "exemple": "lire_a_voix",
+      "prompt": "Je fournis la phrase. Produis un fichier audio où une voix la lit.",
+      "options": {
+        "outils": [
+          "lire_a_voix",
+          "transcrire_audio",
+          "creer_musique"
+        ],
+        "descriptions": {
+          "lire_a_voix": "Convertir un texte fourni en parole.",
+          "transcrire_audio": "Convertir en texte les paroles d'un enregistrement.",
+          "creer_musique": "Composer et produire un morceau de musique."
+        }
+      }
+    },
+    {
+      "id": "choix_outil-08",
+      "tache": "choix_outil",
+      "attendu": {
+        "valeur": "transcrire_audio"
+      },
+      "exemple": "transcrire_audio",
+      "prompt": "Voici un enregistrement de réunion. Écris tout ce que disent les intervenants.",
+      "options": {
+        "outils": [
+          "lire_a_voix",
+          "resumer_texte",
+          "transcrire_audio"
+        ],
+        "descriptions": {
+          "lire_a_voix": "Convertir un texte fourni en parole.",
+          "resumer_texte": "Réduire un texte à ses points essentiels.",
+          "transcrire_audio": "Convertir en texte les paroles d'un enregistrement."
+        }
+      }
+    },
+    {
+      "id": "choix_outil-09",
+      "tache": "choix_outil",
+      "attendu": {
+        "valeur": "traduire_texte"
+      },
+      "exemple": "traduire_texte",
+      "prompt": "Rends ce menu en italien en conservant chaque plat.",
+      "options": {
+        "outils": [
+          "lire_a_voix",
+          "traduire_texte",
+          "resumer_texte"
+        ],
+        "descriptions": {
+          "lire_a_voix": "Convertir un texte fourni en parole.",
+          "traduire_texte": "Traduire un texte vers une autre langue.",
+          "resumer_texte": "Réduire un texte à ses points essentiels."
+        }
+      }
+    },
+    {
+      "id": "choix_outil-10",
+      "tache": "choix_outil",
+      "attendu": {
+        "valeur": "resumer_texte"
+      },
+      "exemple": "resumer_texte",
+      "prompt": "Réduis ce compte rendu à trois phrases qui donnent les décisions principales.",
+      "options": {
+        "outils": [
+          "resumer_texte",
+          "traduire_texte",
+          "extraire_table"
+        ],
+        "descriptions": {
+          "resumer_texte": "Réduire un texte à ses points essentiels.",
+          "traduire_texte": "Traduire un texte vers une autre langue.",
+          "extraire_table": "Transcrire des cellules en un tableau structuré."
+        }
+      }
+    },
+    {
+      "id": "choix_outil-11",
+      "tache": "choix_outil",
+      "attendu": {
+        "valeur": "convertir_pdf"
+      },
+      "exemple": "convertir_pdf",
+      "prompt": "J'ai un document texte à imprimer et je veux le même document au format PDF.",
+      "options": {
+        "outils": [
+          "extraire_table",
+          "traduire_texte",
+          "convertir_pdf"
+        ],
+        "descriptions": {
+          "extraire_table": "Transcrire des cellules en un tableau structuré.",
+          "traduire_texte": "Traduire un texte vers une autre langue.",
+          "convertir_pdf": "Transformer un fichier en PDF."
+        }
+      }
+    },
+    {
+      "id": "choix_outil-12",
+      "tache": "choix_outil",
+      "attendu": {
+        "valeur": "extraire_table"
+      },
+      "exemple": "extraire_table",
+      "prompt": "Récupère les lignes et les colonnes de ce relevé dans un tableau structuré.",
+      "options": {
+        "outils": [
+          "lire_image",
+          "extraire_table",
+          "convertir_pdf"
+        ],
+        "descriptions": {
+          "lire_image": "Recopier le texte qui figure sur une image.",
+          "extraire_table": "Transcrire des cellules en un tableau structuré.",
+          "convertir_pdf": "Transformer un fichier en PDF."
+        }
+      }
+    },
+    {
+      "id": "reecriture_prompt-01",
+      "tache": "reecriture_prompt",
+      "attendu": {
+        "obligatoires": [
+          [
+            "cabin",
+            "hut",
+            "cottage"
+          ],
+          [
+            "sea",
+            "ocean"
+          ],
+          [
+            "dawn",
+            "sunrise"
+          ],
+          [
+            "watercolor",
+            "watercolour"
+          ]
+        ],
+        "interdits": [
+          "night"
+        ],
+        "mots": [
+          12,
+          90
+        ],
+        "phrases": 1
+      },
+      "exemple": "An old fisherman's cabin stands by the sea at dawn, painted in soft watercolor with pale light reflected in the water.",
+      "prompt": "Une cabane de pêcheur au bord de la mer à l'aube, en aquarelle.",
+      "lecture_humaine": [
+        "Vérifier l'anglais, la fidélité à la demande et la pertinence des détails ajoutés."
+      ]
+    },
+    {
+      "id": "reecriture_prompt-02",
+      "tache": "reecriture_prompt",
+      "attendu": {
+        "obligatoires": [
+          [
+            "red"
+          ],
+          [
+            "bicycle",
+            "bike"
+          ],
+          [
+            "yellow"
+          ],
+          [
+            "vertical",
+            "portrait"
+          ]
+        ],
+        "interdits": [
+          "blue"
+        ],
+        "mots": [
+          12,
+          90
+        ],
+        "phrases": 1
+      },
+      "exemple": "A red bicycle leans against a yellow wall in a vertical composition with the bicycle centered in the frame.",
+      "prompt": "Un vélo rouge contre un mur jaune avec un cadrage vertical.",
+      "lecture_humaine": [
+        "Vérifier l'anglais, la fidélité à la demande et la pertinence des détails ajoutés."
+      ]
+    },
+    {
+      "id": "reecriture_prompt-03",
+      "tache": "reecriture_prompt",
+      "attendu": {
+        "obligatoires": [
+          [
+            "white"
+          ],
+          [
+            "bowl"
+          ],
+          [
+            "soup"
+          ],
+          [
+            "wood",
+            "wooden"
+          ],
+          [
+            "steam",
+            "steaming"
+          ]
+        ],
+        "interdits": [
+          "iced"
+        ],
+        "mots": [
+          12,
+          90
+        ],
+        "phrases": 1
+      },
+      "exemple": "A white bowl of steaming soup rests on a wooden table, lit softly from the side so the rising steam remains visible.",
+      "prompt": "Un bol blanc de soupe fumante sur une table en bois, lumière latérale.",
+      "lecture_humaine": [
+        "Vérifier l'anglais, la fidélité à la demande et la pertinence des détails ajoutés."
+      ]
+    },
+    {
+      "id": "reecriture_prompt-04",
+      "tache": "reecriture_prompt",
+      "attendu": {
+        "obligatoires": [
+          [
+            "fox"
+          ],
+          [
+            "snow",
+            "snowy"
+          ],
+          [
+            "forest",
+            "woods"
+          ],
+          [
+            "close-up",
+            "close up"
+          ]
+        ],
+        "interdits": [
+          "wolf"
+        ],
+        "mots": [
+          12,
+          90
+        ],
+        "phrases": 1
+      },
+      "exemple": "A close-up of a fox in a snowy forest captures its bright coat against the softly blurred trees.",
+      "prompt": "Un renard dans une forêt enneigée, cadrage en gros plan.",
+      "lecture_humaine": [
+        "Vérifier l'anglais, la fidélité à la demande et la pertinence des détails ajoutés."
+      ]
+    },
+    {
+      "id": "reecriture_prompt-05",
+      "tache": "reecriture_prompt",
+      "attendu": {
+        "obligatoires": [
+          [
+            "greenhouse"
+          ],
+          [
+            "abandoned"
+          ],
+          [
+            "ferns"
+          ],
+          [
+            "film",
+            "analog",
+            "analogue"
+          ]
+        ],
+        "interdits": [
+          "desert"
+        ],
+        "mots": [
+          12,
+          90
+        ],
+        "phrases": 1
+      },
+      "exemple": "An abandoned greenhouse filled with lush ferns is captured in a grainy film photograph beneath its weathered glass roof.",
+      "prompt": "Une serre abandonnée envahie de fougères, photographie argentique.",
+      "lecture_humaine": [
+        "Vérifier l'anglais, la fidélité à la demande et la pertinence des détails ajoutés."
+      ]
+    },
+    {
+      "id": "reecriture_prompt-06",
+      "tache": "reecriture_prompt",
+      "attendu": {
+        "obligatoires": [
+          [
+            "green"
+          ],
+          [
+            "boat",
+            "rowboat"
+          ],
+          [
+            "lake"
+          ],
+          [
+            "overhead",
+            "from above",
+            "top-down"
+          ]
+        ],
+        "interdits": [
+          "storm"
+        ],
+        "mots": [
+          12,
+          90
+        ],
+        "phrases": 1
+      },
+      "exemple": "An overhead view shows a green rowing boat floating on a still lake with faint reflections surrounding the hull.",
+      "prompt": "Une barque verte vue du dessus sur un lac immobile.",
+      "lecture_humaine": [
+        "Vérifier l'anglais, la fidélité à la demande et la pertinence des détails ajoutés."
+      ]
+    },
+    {
+      "id": "reecriture_prompt-07",
+      "tache": "reecriture_prompt",
+      "attendu": {
+        "obligatoires": [
+          [
+            "copper"
+          ],
+          [
+            "clock"
+          ],
+          [
+            "black"
+          ],
+          [
+            "art deco"
+          ]
+        ],
+        "interdits": [
+          "silver"
+        ],
+        "mots": [
+          12,
+          90
+        ],
+        "phrases": 1
+      },
+      "exemple": "A copper clock is isolated against a black background in an Art Deco poster with clean geometric lines.",
+      "prompt": "Une horloge en cuivre, isolée sur fond noir, style affiche Art déco.",
+      "lecture_humaine": [
+        "Vérifier l'anglais, la fidélité à la demande et la pertinence des détails ajoutés."
+      ]
+    },
+    {
+      "id": "reecriture_prompt-08",
+      "tache": "reecriture_prompt",
+      "attendu": {
+        "obligatoires": [
+          [
+            "market"
+          ],
+          [
+            "mezzanine",
+            "balcony"
+          ],
+          [
+            "posters"
+          ],
+          [
+            "blank",
+            "textless",
+            "without text",
+            "no text"
+          ]
+        ],
+        "interdits": [
+          "slogans"
+        ],
+        "mots": [
+          12,
+          90
+        ],
+        "phrases": 1
+      },
+      "exemple": "A covered market is seen from a mezzanine above the stalls, with blank posters and warm light under the roof.",
+      "prompt": "Un marché couvert vu depuis une mezzanine, affiches sans texte.",
+      "lecture_humaine": [
+        "Vérifier l'anglais, la fidélité à la demande et la pertinence des détails ajoutés."
+      ]
+    },
+    {
+      "id": "reecriture_prompt-09",
+      "tache": "reecriture_prompt",
+      "attendu": {
+        "obligatoires": [
+          [
+            "stone"
+          ],
+          [
+            "bridge"
+          ],
+          [
+            "mist",
+            "fog"
+          ],
+          [
+            "monochrome",
+            "grayscale",
+            "black and white"
+          ]
+        ],
+        "interdits": [
+          "colorful"
+        ],
+        "mots": [
+          12,
+          90
+        ],
+        "phrases": 1
+      },
+      "exemple": "A stone bridge emerges from thick mist in a monochrome scene with soft light and gently fading silhouettes.",
+      "prompt": "Un pont de pierre dans la brume, ambiance monochrome.",
+      "lecture_humaine": [
+        "Vérifier l'anglais, la fidélité à la demande et la pertinence des détails ajoutés."
+      ]
+    },
+    {
+      "id": "reecriture_prompt-10",
+      "tache": "reecriture_prompt",
+      "attendu": {
+        "obligatoires": [
+          [
+            "cardboard"
+          ],
+          [
+            "robot"
+          ],
+          [
+            "round",
+            "circular"
+          ],
+          [
+            "eyes"
+          ],
+          [
+            "shelf"
+          ]
+        ],
+        "interdits": [
+          "metallic"
+        ],
+        "mots": [
+          12,
+          90
+        ],
+        "phrases": 1
+      },
+      "exemple": "A cardboard robot with round eyes stands on a shelf, its folded edges and textured surface clearly visible.",
+      "prompt": "Un robot en carton avec des yeux ronds, sur une étagère.",
+      "lecture_humaine": [
+        "Vérifier l'anglais, la fidélité à la demande et la pertinence des détails ajoutés."
+      ]
+    },
+    {
+      "id": "reecriture_prompt-11",
+      "tache": "reecriture_prompt",
+      "attendu": {
+        "obligatoires": [
+          [
+            "lemon"
+          ],
+          [
+            "slice"
+          ],
+          [
+            "macro"
+          ],
+          [
+            "light",
+            "backlit"
+          ]
+        ],
+        "interdits": [
+          "orange slice"
+        ],
+        "mots": [
+          12,
+          90
+        ],
+        "phrases": 1
+      },
+      "exemple": "A macro photograph shows a lemon slice glowing with light passing through its translucent pulp and fine membranes.",
+      "prompt": "Une tranche de citron traversée par la lumière, vue macro.",
+      "lecture_humaine": [
+        "Vérifier l'anglais, la fidélité à la demande et la pertinence des détails ajoutés."
+      ]
+    },
+    {
+      "id": "reecriture_prompt-12",
+      "tache": "reecriture_prompt",
+      "attendu": {
+        "obligatoires": [
+          [
+            "lighthouse"
+          ],
+          [
+            "unlit",
+            "dark",
+            "switched off"
+          ],
+          [
+            "stars",
+            "star-filled",
+            "starry"
+          ],
+          [
+            "panoramic",
+            "panorama",
+            "wide"
+          ]
+        ],
+        "interdits": [
+          "beam"
+        ],
+        "mots": [
+          12,
+          90
+        ],
+        "phrases": 1
+      },
+      "exemple": "An unlit lighthouse stands beneath a star-filled sky in a panoramic view of the quiet coastline at night.",
+      "prompt": "Un phare éteint sous les étoiles, cadrage panoramique.",
+      "lecture_humaine": [
+        "Vérifier l'anglais, la fidélité à la demande et la pertinence des détails ajoutés."
+      ]
+    },
+    {
+      "id": "vision.lire-01",
+      "tache": "vision.lire",
+      "attendu": {
+        "transcription": "Reçu fictif – Échoppe du Zéphyr\nThé à la pêche : 7,40 €\nCrème brûlée : 5,25 €\nTotal réglé : 12,65 €",
+        "taux_min": 0.95,
+        "obligatoires": [
+          [
+            "7,40 €"
+          ],
+          [
+            "5,25 €"
+          ],
+          [
+            "12,65 €"
+          ]
+        ]
+      },
+      "exemple": "Reçu fictif – Échoppe du Zéphyr\nThé à la pêche : 7,40 €\nCrème brûlée : 5,25 €\nTotal réglé : 12,65 €",
+      "image": "recu.png",
+      "sha256": "dc7334ddc367274152c9ae38c08fc1b2790c0ecf045a80824cbd978799926847"
+    },
+    {
+      "id": "vision.lire-02",
+      "tache": "vision.lire",
+      "attendu": {
+        "transcription": "Avoir n° É-204\nVerrière ébréchée : 48,90 €\nDéplacement : 15,00 €\nMontant crédité : 63,90 €",
+        "taux_min": 0.95,
+        "obligatoires": [
+          [
+            "É-204"
+          ],
+          [
+            "48,90 €"
+          ],
+          [
+            "15,00 €"
+          ],
+          [
+            "63,90 €"
+          ]
+        ]
+      },
+      "exemple": "Avoir n° É-204\nVerrière ébréchée : 48,90 €\nDéplacement : 15,00 €\nMontant crédité : 63,90 €",
+      "image": "avoir.png",
+      "sha256": "424448ea2b13e5bde22b1dc44c76b5d34aba12cf96b1a72722d4ffaff0c0b222"
+    },
+    {
+      "id": "vision.lire-03",
+      "tache": "vision.lire",
+      "attendu": {
+        "transcription": "Billet fictif – Île des Brumes\nDépart : 08 h 35, quai C\nTarif réduit : 9,80 €\nSupplément vélo : 2,20 €",
+        "taux_min": 0.95,
+        "obligatoires": [
+          [
+            "Île des Brumes"
+          ],
+          [
+            "08 h 35"
+          ],
+          [
+            "9,80 €"
+          ],
+          [
+            "2,20 €"
+          ]
+        ]
+      },
+      "exemple": "Billet fictif – Île des Brumes\nDépart : 08 h 35, quai C\nTarif réduit : 9,80 €\nSupplément vélo : 2,20 €",
+      "image": "billet.png",
+      "sha256": "17ae56cd4b6bbaa4a95c6940dacf94431bbc271eaa70b960a3c9f0b87777d0bf"
+    },
+    {
+      "id": "vision.decrire-01",
+      "tache": "vision.decrire",
+      "attendu": {
+        "obligatoires": [
+          [
+            "tasse",
+            "mug"
+          ],
+          [
+            "bleue",
+            "bleu"
+          ],
+          [
+            "anse",
+            "poignée"
+          ]
+        ],
+        "interdits": [
+          "rouge",
+          "verte"
+        ],
+        "mots": [
+          8,
+          65
+        ],
+        "phrases": 2
+      },
+      "exemple": "Une tasse bleue apparaît sur un fond beige. Son anse se trouve à droite.",
+      "lecture_humaine": [
+        "Vérifier les relations spatiales et les détails ajoutés."
+      ],
+      "image": "tasse.png",
+      "sha256": "d5985eddf0ac4b872273f737ddc79ce141809535ce0848bbfd571417e7f8bb3a"
+    },
+    {
+      "id": "vision.decrire-02",
+      "tache": "vision.decrire",
+      "attendu": {
+        "obligatoires": [
+          [
+            "clé",
+            "clef"
+          ],
+          [
+            "jaune",
+            "dorée",
+            "doré"
+          ],
+          [
+            "dents",
+            "dent"
+          ]
+        ],
+        "interdits": [
+          "bleue",
+          "bleu"
+        ],
+        "mots": [
+          8,
+          65
+        ],
+        "phrases": 2
+      },
+      "exemple": "Une clé jaune est dessinée sur un fond beige. On distingue son ouverture et plusieurs dents.",
+      "lecture_humaine": [
+        "Vérifier les relations spatiales et les détails ajoutés."
+      ],
+      "image": "cle.png",
+      "sha256": "cd7c2fb4b0010f657fdd0922879862f7e2a75f5ddcf703f5f164759e6d03b842"
+    },
+    {
+      "id": "vision.decrire-03",
+      "tache": "vision.decrire",
+      "attendu": {
+        "obligatoires": [
+          [
+            "pomme"
+          ],
+          [
+            "rouge"
+          ],
+          [
+            "feuille"
+          ],
+          [
+            "verte",
+            "vert"
+          ]
+        ],
+        "interdits": [
+          "poire",
+          "banane"
+        ],
+        "mots": [
+          8,
+          65
+        ],
+        "phrases": 2
+      },
+      "exemple": "Une pomme rouge se détache sur un fond beige. Une feuille verte est accrochée à sa tige.",
+      "lecture_humaine": [
+        "Vérifier les relations spatiales et les détails ajoutés."
+      ],
+      "image": "pomme.png",
+      "sha256": "1838cb4ee393ed41046abdeca64db66ea87d8b030a85f7bbbaa5b597f56aecdf"
+    }
+  ],
+  "empreinte": "1f390cb47309e0093bbf0b9b1a11bc6eb42b0f16b98e352d645891c399dc381c"
+}

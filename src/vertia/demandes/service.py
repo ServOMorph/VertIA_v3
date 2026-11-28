@@ -179,6 +179,7 @@ class DemandesService:
             chemins = self.livraison.livrer(demande, numero, fichiers, travail, module, duree)
             self.repository.essai(demande_id, numero, etat='livre', chemins=chemins, duree=duree)
             self._etat(demande_id, 'livre')
+            self.livraison.nettoyer(travail)
 
         contextualiser(operation, f"session {demande['session']} ; capacité {demande['capacite']}")
         try:

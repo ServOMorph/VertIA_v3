@@ -209,3 +209,21 @@ Gate atteint le 2026-11-20 (21/24 zones IoU >= 0,5, JSON 6/6, `benchmarks/retouc
 1. Lancer une file de générations, fermer l'accueil et le chat VertIA. Après la dernière génération (+5 min de libération du jeton, +3 min de stabilité), `_orchestration/state/reprise.log` contient « veilleur : portail inactif et jeton libre, relance de creation_llm » et un processus `run_369m.py` tourne ; `checkpoints_369m/log.csv` reprend après le pas 54349.
 2. Relancer une génération pendant l'entraînement : il se met en pause, la génération passe, puis le veilleur relance l'entraînement.
 3. Redémarrer le portail (`run.py`) : un seul veilleur actif (`_orchestration/state/veilleur.pid`).
+
+## Artifact Chemins ServOMorph (2026-11-27)
+1. Sur le téléphone, ouvrir https://claude.ai/artifact/DBVcY9JecoqcHsjBnqgGBd, chercher un fichier, toucher Copier puis coller dans la conversation : le chemin complet apparaît.
+2. Cocher deux lignes avec +, toucher « Copier la sélection » puis coller : un chemin par ligne.
+3. Toucher l'étoile d'un dossier et d'un fichier : ils apparaissent sous « Favoris » à l'accueil, sans message « sur cet appareil seulement » ; fermer puis rouvrir la page : ils sont toujours là.
+4. Ouvrir un dossier dans ServOMorph, passer sur l'onglet D:\, ouvrir un dossier, revenir : chaque onglet retrouve son dossier et sa position ; fermer puis rouvrir la page : la position est conservée.
+
+
+## Galerie port 5000 (2026-11-27)
+1. Sur le téléphone, ouvrir le lien avec clé (python run_galerie.py --lien, avec l’hôte public du tunnel) : vignettes visibles, filtres Images / Vidéos / dossier, lecture d'une vidéo avec avance rapide, passage au suivant par balayage.
+2. Ouvrir l’adresse publique du tunnel dans une fenêtre privée : seule la demande de clé apparaît.
+3. Toucher « Entrer » sur l'écran d'accueil ; ouvrir un média, « Garder » (pastille Gardé), puis sur un autre « Supprimer », « Confirmer » : il disparaît et se retrouve dans data/galerie/corbeille ; « Annuler » ne supprime rien.
+4. Ouvrir une vidéo, toucher « Copier le chemin » puis coller dans la conversation : le chemin complet apparaît.
+
+## Vidéo longue (2026-11-28)
+1. Hors série de génération et portail démarré : `.venv\Scripts\python.exe outils\video_longue.py --source <votre vidéo.mp4> --segments 2 --nom essai1` : deux demandes vidéo apparaissent l'une après l'autre, le chemin de `video_longue.mp4` s'affiche à la fin.
+2. Lire le résultat : durée environ trois fois la source, raccords sans image figée, mouvement acceptable.
+3. Interrompre (Ctrl+C) pendant un segment puis relancer la même commande : aucune demande en double.

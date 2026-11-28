@@ -13,6 +13,10 @@ from vertia.engines.base import EngineError
 from vertia.engines.comfy_qwen import ComfyQwenEngine
 from vertia.jobs.arbiter import GpuArbiter
 
+# Importées au chargement : les fixtures neutralisent health ensuite.
+from test_music import REAL_HEALTH as ace_health
+from test_tools import REAL_HEALTH as comfy_health
+
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize('adapter', [ComfyQwenEngine, AceStepEngine])
@@ -91,9 +95,6 @@ async def test_unhealthy_owned_comfy_is_stopped_before_replacement(tmp_path):
 @pytest.mark.asyncio
 @pytest.mark.parametrize('adapter', [ComfyQwenEngine, AceStepEngine])
 async def test_malformed_health_is_unavailable(tmp_path, adapter):
-    # Les fixtures neutralisent health ; utiliser la méthode d'origine conservée par les tests API.
-    from test_tools import REAL_HEALTH as comfy_health
-    from test_music import REAL_HEALTH as ace_health
     client = httpx.AsyncClient(base_url='http://fake', transport=httpx.MockTransport(
         lambda request: httpx.Response(200, json=[])))
     engine = adapter(tmp_path, 1, client=client)
@@ -105,14 +106,13 @@ async def test_malformed_health_is_unavailable(tmp_path, adapter):
 @pytest.mark.asyncio
 @pytest.mark.parametrize('devices', [[], [{'type': 'cpu', 'torch_vram_total': 0}]])
 async def test_external_comfy_without_gpu_measurement_refuses_handoff(tmp_path, devices):
-    from test_tools import REAL_HEALTH
     def response(request):
         if request.url.path == '/system_stats':
             return httpx.Response(200, json={'system': {}, 'devices': devices})
         return httpx.Response(200, json={'queue_running': [], 'queue_pending': []})
     client = httpx.AsyncClient(base_url='http://fake', transport=httpx.MockTransport(response))
     engine = ComfyQwenEngine(tmp_path, 1, client=client)
-    engine.health = REAL_HEALTH.__get__(engine)
+    engine.health = comfy_health.__get__(engine)
     with pytest.raises(EngineError, match='non mesurable'):
         await engine.free()
     assert engine.process is None

@@ -1,41 +1,42 @@
-# Signals — vertia   (MAJ 2026-11-26)
+# Signals — vertia   (MAJ 2026-11-28)
 
 ## Actions ouvertes
 <!-- ≤ 20 entrées (ligne « Backlog » exclue) ; dette et findings non urgents -> _contexte/backlog.md -->
-Toutes les actions et le backlog sont suivis dans `roadmap_portail.md` (phase 7-bis et section « Actions ouvertes hors phase »), depuis le 2026-11-20.
+Toutes les actions et le backlog sont suivis dans `roadmap_portail.md` (phases 7-bis, 7-ter et section « Actions ouvertes hors phase »), depuis le 2026-11-20.
 - [à transférer vers visioaide] `gemma4:e4b` reste chargé « Forever » par le backend VisioAide (`AIDE_VISIO_OLLAMA_KEEP_ALIVE` défaut -1, `config.py:91`) ; à corriger dans cette session, aucune écriture faite chez elle (règle : jamais d'écriture dans les autres sessions). fait quand: la session VisioAide a changé le défaut ou l'utilisateur a tranché. réf: `roadmap_portail.md` phase 7-bis.
 
 ## Contexte chaud
-- Pause GPU utilisateur : oui depuis le 2026-11-26 09:15. `unhold` seulement sur ordre ; il relance creation_llm (`_orchestration/reprise.json` restauré le 26/11 à 04:55). Jeton : `python _orchestration/vram_lock.py status`.
-- creation_llm arrêté au pas 63085. Au 2026-11-26 11:35 : jeton libre, VRAM utilisée 1932 MiB pour un seuil libre de 1900 MiB (au-dessus du seuil, `acquire` répond « VRAM occupée »).
-- Portail : l'interface ouverte (accueil, chat) réserve le jeton et bloque creation_llm ; l'attente d'un jeton par creation_llm expire après 240 min, ensuite seul le veilleur relance.
-- Veilleur `_orchestration/veilleur_reprise.py` : lit `reprise.json` à son démarrage seulement ; le redémarrer après toute modification de ce fichier (redémarré le 26/11 à 04:55).
-- `_orchestration/reprise_suspendue.json` : copie de secours non suivie, devenue inutile depuis la restauration ; suppression non faite.
-- File de nuit du 2026-11-25 : 48 images et 4 vidéos à l'état « livré », sans retour valide / à refaire de l'utilisateur.
+- creation_llm s'entraîne (pas 68820 au 2026-11-28 18:02, jeton détenu) ; un onglet VertIA ouvert le bloque après une génération. Jeton : `python _orchestration/vram_lock.py status`.
+- Portail redémarré le 28/11 à 12:48 en `--headless` (processus caché, code à jour).
+- Galerie `run_galerie.py` en marche sur le port 5000 (processus caché), joignable depuis Internet par le service cloudflared, sans autre protection que sa clé (`data/galerie/cle.txt`) ; ne survit pas à un redémarrage de Windows ; corbeille `data/galerie/corbeille/`.
+- Dépôt public : ne jamais versionner l'adresse publique du tunnel, la clé, ni les noms de dossiers personnels (liste locale `data/chemins/fermes.txt`).
 - `.claude/memory.md` demande de relancer creation_llm sans demander ; l'ordre du 25/11 de ne pas le relancer a montré une limite de cette règle (corrigeable par `/create_memory`).
+- `_orchestration/reprise_suspendue.json` : copie de secours non suivie, devenue inutile ; suppression non faite.
 - Kit v8.1 (start, close, create_memory, telephone, ollama_call, protocole) : non appliqué au 2026-11-24, à reproposer par VibeObs.
 - Blocage intermittent du portail (« signal timed out », 2026-11-21 et 22) : cause non identifiée, action 8 de `roadmap_portail.md`.
 
-## Dernière session (2026-11-24 au 2026-11-26)
-# Session du 2026-11-26 (du 24 au 26)
+## Dernière session (2026-11-26 au 2026-11-28)
+# Session du 2026-11-28 (du 26 au 28)
 
 ## Décisions prises
-- `run.py` : rechargement automatique désactivé par défaut, `--reload` pour le développement ; rejeu des demandes interrompues à coder seulement si un plantage survient.
-- creation_llm : relance demandée après la file de nuit du 25/11 ; pause GPU demandée le 26/11 à 09:15.
-- Section « IA locale et GPU » ajoutée à `.claude/CLAUDE.md` après trois validations ; lot maintenance (3 fichiers) suivi par git.
+- Confidentialité : ne jamais lire les prompts ni regarder les générations faites par l'utilisateur dans l'interface (`.claude/memory.md`).
+- Phase 7-ter engagée avant les tests manuels de la 7-bis ; LFM3 hors chat seulement.
+- Galerie web (port 5000) exposée par tunnel, clé obligatoire ; supprimer = corbeille ; une vignette par contenu ; dossier de travail affiché.
+- Portail : dossier de travail effacé après livraison réussie (nouvelles générations) ; redémarrages en `--headless`.
+- Artifact « Galerie » supprimé au profit de la galerie port 5000.
 
 ## Livrables produits ou modifiés
-- `run.py`, `vertia_gen.py` (interrogation toutes les 1 s, coupures réseau réessayées) et leurs tests : 41 verts (`test_launcher`, `test_vertia_gen`, 2026-11-26).
-- `.claude/CLAUDE.md`, `README.md`, `MISE_EN_PROD.md`, `.claude/commands/maintenance.md`, `_contexte/maintenance_retours.md`, `regles_validation.md`.
-- 53 dossiers temporaires de la racine supprimés (script administrateur) ; image de fond pour VibeObs livrée (demande 668098b8).
+- Commités en session : Piper (c2f5fd4), LFM3 lot 1 (95dcd5a), prompt i2v facultatif (2730360).
+- `outils/galerie_serveur/` + `run_galerie.py`, `outils/video_longue.py`, `outils/chemins/` (artifact privé), benchmark 7-ter, nettoyage après livraison.
+- Générations : 7 vidéos (nuit du 26), 15 vidéos (nuit du 27), 1 vidéo longue de 15 s, 4 images pour une autre session.
 
 ## Hypothèses validées / invalidées
-- VALIDE : file de nuit du 25/11 livrée sans échec (48 images, 4 vidéos), sans lecture des prompts ni des fichiers produits.
-- INVALIDE : creation_llm repart dès la fin de la file -> un onglet VertIA ouvert a gardé le jeton, l'attente a expiré à 08:55 (code 2).
-- EN ATTENTE : reprise effective de l'entraînement (pas 63085) ; cause de la panne mémoire du 25/11 vers 22:20 (mémoire système saturée, cause probable) ; effet du correctif WinError 10048 en usage long.
+- VALIDE : creation_llm reprend seul après les séries (REPRISE_OK à 12:47 le 28 ; pas 68820 à 18:02).
+- INVALIDE : alerte ESCALADE_REPRISE de 02:01 = incident -> simple attente du GPU pendant la série.
+- EN ATTENTE : essais réels Piper, LFM3 et benchmark ; avis sur les raccords de la vidéo longue ; nettoyage après livraison sur une vraie génération.
 
 ## Prochaine étape exacte
-Sur « reprise GPU » (relance creation_llm automatiquement), constater un nouveau pas après 63085 ; puis tests manuels de la phase 7-bis.
+Recueillir l'avis sur la vidéo longue et la galerie, dérouler les tests manuels (Piper, LFM3, 7-bis), décider du renforcement de la clé de la galerie.
 
 ## Question bloquante pour la session suivante
-Quand lever la pause GPU ?
+Retirer la clé du lien de la galerie et ajouter une expiration des sessions (un nouveau lien sera à ouvrir) ?

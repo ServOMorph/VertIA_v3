@@ -54,6 +54,8 @@ L’assistant accepte Ollama en HTTP sur `localhost`, `127.0.0.1` ou `::1`, sans
 | Ollama | 11434 | `/api/tags`, présence du nom de modèle choisi |
 | ComfyUI | 8189 | `/system_stats`, fichiers ci-dessous |
 | ACE-Step | 8001 | `/health`, lanceur et marqueur de configuration turbo |
+| llama.cpp (LFM3) | 8087 (vision : 8088) | `VERTIA_LLAMACPP_PORT` ; lancé à la demande sous jeton GPU |
+| Galerie web (`run_galerie.py`) | 5000 | Sans clé : réponse 401 sur `/api/medias` |
 
 VertIA, ComfyUI et ACE doivent utiliser des ports différents. Une réponse d’un autre service n’est pas un diagnostic positif. Une réponse locale ne prouve pas que la génération fonctionne.
 
@@ -114,6 +116,13 @@ La base SQLite est `data/vertia.db` par défaut. Les nouveaux médias persistant
 - **Journaux** : `data/logs/comfy_qwen.log` (sortie de ComfyUI lancé par le portail, remplacée à chaque démarrage) et `data/logs/<moteur>_<nom>.log` des travailleurs ; les échecs de demande sont tracés par le journal du serveur (`vertia.demandes`).
 - **Vérification** : `python vertia_gen.py capacites` (le portail démarre seul), puis une génération `image` courte ; relever que `vram_lock.py status` montre le jeton `vertia` pendant le travail et que creation_llm repart ensuite.
 
+## Outils autonomes (v0.11.0)
+
+- **Galerie** : `.venv\Scripts\python.exe run_galerie.py` (Pillow, ffmpeg dans le PATH). Écoute sur 127.0.0.1 seulement ; clé créée dans `data/galerie/cle.txt`, hors Git. Tout tunnel vers ce port la rend publique : seule la clé la protège. Pas de relance automatique après redémarrage. Retour arrière : arrêter le processus ; les fichiers supprimés sont dans `data/galerie/corbeille/` avec leur origine dans `data/galerie/journal.jsonl`.
+- **Vidéo longue** : `outils\video_longue.py`, portail démarré, ffmpeg et ffprobe dans le PATH.
+- **Chemins** : `outils\chemins\generer.py`, qui exige `data/chemins/fermes.txt`.
+- **Voix Piper** : dépendances `modules/voix/dependances/piper.txt`, poids `models/voix/piper/`.
+
 ## Contrôle après installation
 
 Le seuil de 92 % reste appliqué au chargement d’un modèle. Pour un modèle Ollama déjà chargé avec exactement le contexte demandé (confirmé par `/api/ps`, un seul modèle GPU présent), le chat utilise une réserve libre de 512 Mio minimum et 3 % de la VRAM, plutôt que de refuser son occupation existante. Le contrôle RAM est conservé. Si cette réserve manque ou si les métadonnées ne permettent pas de vérifier la réutilisation, la requête est refusée avec une explication. Les allocations supplémentaires pendant le calcul restent dépendantes du modèle.
@@ -161,6 +170,7 @@ Pour retirer VertIA, arrêter son processus et retirer son dossier après sauveg
 Ce plan ne constitue pas un installateur exécuté. Les validations matérielles et de redistribution doivent précéder une annonce de compatibilité ou une diffusion des moteurs.
 
 ## Journal
+- 2026-11-28 v0.11.0 : galerie web port 5000, vidéo longue, moteurs Piper et llama.cpp (`VERTIA_LLAMACPP_PORT`, 8087), dossier de travail effacé après livraison ; pour démarrer le portail sans navigateur : `run.py --headless`.
 - 2026-11-26 v0.10.0 : `run.py` sans rechargement automatique par défaut (`--reload` pour le développement) ; `vertia_gen.py` interroge le portail toutes les secondes et réessaie les coupures réseau.
 - 2026-11-24 v0.9.0 : variables `VERTIA_RAM_ATTENTE_S`, `VERTIA_REESSAIS_AUTO`, `VERTIA_SANS_VEILLEUR` ; veilleur de reprise lancé par `run.py` ; pour de longs runs sans intervention, lancer `run.py --no-reload` (la file de demandes ne survit pas à un redémarrage du portail).
 - 2026-11-21 v0.8.0 : plus de préchargement au démarrage (`VERTIA_PRELOAD_OLLAMA` coupé par défaut), jeton réservé sans modèle à l'ouverture de l'UI, route `POST /api/ollama/charger`, page `/image` et mode `edit` de `image.generer` (références dans `inbox/`), bail du jeton renouvelé dès l'acquisition.

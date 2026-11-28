@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Galerie VertIA</title>
+    <link rel="stylesheet" href="/page.css">
+    <script type="module" src="/page.js"></script>
+</head>
+<body>
+    <main id="accueil" class="ecran" aria-labelledby="titre-accueil">
+        <div class="accueil-contenu">
+            <div class="embleme">
+                <img src="/logo.webp" alt="" width="256" height="256">
+            </div>
+            <h1 id="titre-accueil">Galerie <span class="marque">VertIA</span></h1>
+            <p>Retrouvez vos images et vos vidéos au même endroit.</p>
+            <button id="entrer" class="bouton-principal" type="button">Entrer <span aria-hidden="true">→</span></button>
+        </div>
+    </main>
+    <main id="galerie" hidden>
+        <header class="entete">
+            <h1 id="titre-galerie" tabindex="-1">
+                <button id="retour-accueil" class="lien-accueil" type="button" aria-label="Galerie VertIA, retour à l’accueil">
+                    <img src="/logo.webp" alt="" width="40" height="40">
+                    <span>Galerie <span class="marque">VertIA</span></span>
+                </button>
+            </h1>
+            <button id="actualiser" type="button">Actualiser</button>
+        </header>
+        <div class="filtres">
+            <div class="types" role="group" aria-label="Type de média">
+                <button type="button" data-type="" aria-pressed="true">Tout</button>
+                <button type="button" data-type="image" aria-pressed="false">Images</button>
+                <button type="button" data-type="video" aria-pressed="false">Vidéos</button>
+            </div>
+            <label class="dossier" for="dossiers">Dossier <select id="dossiers"></select></label>
+            <label class="tri" for="tri">État
+                <select id="tri">
+                    <option value="">Tous</option>
+                    <option value="a-trier">À trier</option>
+                    <option value="gardes">Gardés</option>
+                </select>
+            </label>
+        </div>
+        <p id="etat" role="status"></p>
+        <ul id="grille" class="grille"></ul>
+        <button id="suite" type="button" hidden>Afficher la suite</button>
+    </main>
+    <template id="badge-video-longue"><span class="badge-vedette">Vidéo longue</span></template>
+    <dialog id="visionneuse" aria-labelledby="nom-media">
+        <div class="barre-visionneuse">
+            <div>
+                <span id="vedette-active" hidden></span>
+                <p id="nom-media"></p>
+            </div>
+            <button id="fermer" type="button" autofocus>Fermer</button>
+        </div>
+        <div id="media-actif"></div>
+        <p id="erreur-tri" role="alert" hidden></p>
+        <div>
+            <p id="etat-copie" role="status"></p>
+            <div id="copie-manuelle" hidden>
+                <label for="chemin-media">Faites un appui long puis Copier</label>
+                <input id="chemin-media" type="text" readonly>
+            </div>
+            <div class="actions-tri" role="group" aria-label="Actions sur le média">
+                <button id="copier-chemin" type="button">Copier le chemin</button>
+                <button id="garder" class="action-garder" type="button">Garder</button>
+                <button id="supprimer" class="action-supprimer" type="button">Supprimer</button>
+            </div>
+        </div>
+        <div class="navigation" role="group" aria-label="Parcourir les médias">
+            <button id="precedent" type="button">Précédent</button>
+            <span id="position" aria-live="polite"></span>
+            <button id="suivant" type="button">Suivant</button>
+        </div>
+    </dialog>
+    <dialog id="confirmation" aria-labelledby="titre-confirmation" aria-describedby="description-confirmation">
+        <h2 id="titre-confirmation">Supprimer ce média ?</h2>
+        <p id="description-confirmation">
+            <span id="confirmation-unique"><strong id="nom-confirmation"></strong> sera déplacé dans la corbeille du PC.</span>
+            <span id="confirmation-copies" hidden></span>
+        </p>
+        <div class="actions-tri">
+            <button id="annuler-suppression" type="button" autofocus>Annuler</button>
+            <button id="confirmer-suppression" class="action-supprimer" type="button">Confirmer la suppression</button>
+        </div>
+    </dialog>
+</body>
+</html>

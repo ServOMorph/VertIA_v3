@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.11.0 - 2026-11-28
+
+### Ajouté
+- Galerie web (`run_galerie.py`, port 5000) : clé d'accès, écran d'entrée, vignettes sans doublon, Garder, Supprimer vers une corbeille, Copier le chemin, vidéos longues en tête.
+- `outils/video_longue.py` : prolongation d'une vidéo par dernière image puis image vers vidéo, reprise possible.
+- `outils/chemins/` : liste des chemins du disque pour un artifact privé.
+- Moteur Piper (sans jeton GPU) ; moteur llama.cpp LFM3 et capacités `texte.utilitaire`, `vision.lire`, `vision.decrire` (`VERTIA_LLAMACPP_PORT`) ; benchmark à cas verrouillés.
+
+### Modifié
+- `video.generer` : description facultative en image vers vidéo.
+- Livraison : le dossier de travail de l'essai est supprimé après une livraison réussie.
+
+### Corrigé
+- `tests/test_engine_lifecycle.py` ne dépend plus de l'ordre de collecte.
+
+### Vérifié
+- Suite complète : 1239 tests verts (2026-11-28).
+
 ## v0.10.0 - 2026-11-26
 
 ### Ajouté

@@ -268,7 +268,8 @@ def test_demande_i2v_depuis_inbox(video_api):
     metadata = json.loads(Path(demande['chemins'][1]).read_text(encoding='utf-8'))
     copie = Path(metadata['params']['image_start'])
     assert copie.name == 'image.png'
-    assert copie.read_bytes() == (contexte.chemins.inbox_dir / 'source.png').read_bytes()
+    assert not copie.exists()
+    assert (contexte.chemins.inbox_dir / 'source.png').is_file()
     assert app.state.services.jobs.list()[0]['engine'] == 'video'
 
 

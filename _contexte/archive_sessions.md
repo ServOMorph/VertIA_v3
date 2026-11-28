@@ -46,3 +46,28 @@ Lancer la file longue avec `python run.py --no-reload`, relever tout échec (`da
 
 ## Question bloquante pour la session suivante
 Faut-il rejouer au démarrage les demandes interrompues par un redémarrage du portail, ou imposer `--no-reload` pour les longs runs ?
+
+---
+
+# Session du 2026-11-26 (du 24 au 26)
+
+## Décisions prises
+- `run.py` : rechargement automatique désactivé par défaut, `--reload` pour le développement ; rejeu des demandes interrompues à coder seulement si un plantage survient.
+- creation_llm : relance demandée après la file de nuit du 25/11 ; pause GPU demandée le 26/11 à 09:15.
+- Section « IA locale et GPU » ajoutée à `.claude/CLAUDE.md` après trois validations ; lot maintenance (3 fichiers) suivi par git.
+
+## Livrables produits ou modifiés
+- `run.py`, `vertia_gen.py` (interrogation toutes les 1 s, coupures réseau réessayées) et leurs tests : 41 verts (`test_launcher`, `test_vertia_gen`, 2026-11-26).
+- `.claude/CLAUDE.md`, `README.md`, `MISE_EN_PROD.md`, `.claude/commands/maintenance.md`, `_contexte/maintenance_retours.md`, `regles_validation.md`.
+- 53 dossiers temporaires de la racine supprimés (script administrateur) ; image de fond pour VibeObs livrée (demande 668098b8).
+
+## Hypothèses validées / invalidées
+- VALIDE : file de nuit du 25/11 livrée sans échec (48 images, 4 vidéos), sans lecture des prompts ni des fichiers produits.
+- INVALIDE : creation_llm repart dès la fin de la file -> un onglet VertIA ouvert a gardé le jeton, l'attente a expiré à 08:55 (code 2).
+- EN ATTENTE : reprise effective de l'entraînement (pas 63085) ; cause de la panne mémoire du 25/11 vers 22:20 (mémoire système saturée, cause probable) ; effet du correctif WinError 10048 en usage long.
+
+## Prochaine étape exacte
+Sur « reprise GPU » (relance creation_llm automatiquement), constater un nouveau pas après 63085 ; puis tests manuels de la phase 7-bis.
+
+## Question bloquante pour la session suivante
+Quand lever la pause GPU ?
