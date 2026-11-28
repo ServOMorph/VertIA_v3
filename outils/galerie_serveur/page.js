@@ -1,3 +1,8 @@
+// Une session déjà ouverte ne doit pas laisser la clé du lien dans la barre d’adresse.
+if (window.location.hash.startsWith('#cle=')) {
+    window.history.replaceState(window.history.state, '', window.location.pathname);
+}
+
 const accueil = document.querySelector('#accueil');
 const galerie = document.querySelector('#galerie');
 const entrer = document.querySelector('#entrer');

@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import shutil
 from tempfile import NamedTemporaryFile
+from time import sleep
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -74,7 +75,14 @@ def ecriture_atomique(destination):
             yield fichier
             fichier.flush()
             os.fsync(fichier.fileno())
-        temporaire.replace(destination)
+        for tentative in range(5):
+            try:
+                temporaire.replace(destination)
+                break
+            except PermissionError:
+                if tentative == 4:
+                    raise
+                sleep(0.025 * (tentative + 1))
     finally:
         if temporaire is not None:
             temporaire.unlink(missing_ok=True)

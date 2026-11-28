@@ -78,19 +78,19 @@ def requete(galerie, chemin, methode='GET', entetes=None, corps=None):
         client.close()
 
 
-def ouvrir_session(galerie, post=False):
+def ouvrir_session(galerie, *, https=False):
     formulaire = urlencode({'cle': galerie.cle})
-    if post:
-        reponse = requete(galerie, '/', 'POST', {'Content-Type': 'application/x-www-form-urlencoded'}, formulaire)
-    else:
-        reponse = requete(galerie, f'/?{formulaire}', entetes={'X-Forwarded-Proto': 'https'})
-    statut, entetes, corps = reponse
+    headers = {'Content-Type': 'application/x-www-form-urlencoded'}
+    if https:
+        headers['X-Forwarded-Proto'] = 'https'
+    statut, entetes, corps = requete(galerie, '/', 'POST', headers, formulaire)
     assert statut == 303
     assert entetes['Location'] == '/'
     assert not corps
     cookie = entetes['Set-Cookie']
-    assert 'HttpOnly' in cookie and 'SameSite=Lax' in cookie and 'Max-Age=2592000' in cookie
-    assert ('Secure' in cookie) is not post
+    attributs = cookie.split('; ')[1:]
+    assert {'Path=/', 'HttpOnly', 'SameSite=Lax', 'Max-Age=604800'} <= set(attributs)
+    assert ('Secure' in attributs) == https
     assert galerie.cle not in cookie
     return {'Cookie': cookie.split(';', 1)[0]}
 
@@ -112,7 +112,8 @@ def test_routes_protegees(galerie, route):
     assert b'href="/page.css"' in corps
     assert b'src="/logo.webp"' in corps
     assert b'id="accueil"' not in corps
-    assert b'<script' not in corps
+    assert corps.count(b'<script') == 1
+    assert b'<script type="module" src="/connexion.js"></script>' in corps
     assert galerie.image.name not in corps.decode()
     assert str(galerie.racine) not in corps.decode()
     assert str(galerie.video) not in corps.decode()
@@ -125,6 +126,7 @@ def test_routes_protegees(galerie, route):
 
 def test_ressources_publiques(galerie, tmp_path, monkeypatch):
     ressources = {
+        '/connexion.js': ('text/javascript; charset=utf-8', b'function connecterDepuisFragment()'),
         '/page.css': ('text/css; charset=utf-8', b'@font-face'),
         '/logo.webp': ('image/webp', b'RIFF'),
         '/fonts/inter-latin.woff2': ('font/woff2', b'wOF2'),
@@ -153,7 +155,7 @@ def test_ressources_publiques(galerie, tmp_path, monkeypatch):
 
 
 def test_accueil_authentifie(galerie):
-    session = ouvrir_session(galerie, post=True)
+    session = ouvrir_session(galerie)
     statut, entetes, corps = requete(galerie, '/', entetes=session)
     assert statut == 200
     assert entetes['Content-Security-Policy'] == module_galerie.CSP
@@ -168,16 +170,18 @@ def test_accueil_authentifie(galerie):
 
 
 def test_authentification_et_silence(galerie, capfd):
-    debut = time.monotonic()
-    statut, headers, _ = requete(galerie, '/?cle=incorrecte')
-    assert statut == 401 and 'Set-Cookie' not in headers
-    assert time.monotonic() - debut >= 0.9
+    sans_cle = requete(galerie, '/')
+    for cle in (galerie.cle, 'incorrecte', ''):
+        statut, headers, corps = requete(galerie, f'/?{urlencode({"cle": cle})}')
+        assert statut == sans_cle[0] == 401
+        assert 'Set-Cookie' not in headers and 'Location' not in headers
+        assert corps == sans_cle[2] and galerie.cle.encode() not in corps
     assert requete(galerie, '/api/medias', entetes={'Cookie': 'galerie_session=invalide'})[0] == 401
     formulaire = {'Content-Type': 'application/x-www-form-urlencoded'}
     assert requete(galerie, '/', 'POST', formulaire, 'cle=incorrecte')[0] == 401
     assert requete(galerie, '/', 'POST', formulaire, 'cle=' + 'a' * 1024)[0] == 401
-    assert requete(galerie, '/', entetes=ouvrir_session(galerie, post=True))[0] == 200
-    entetes = ouvrir_session(galerie)
+    assert requete(galerie, '/', entetes=ouvrir_session(galerie))[0] == 200
+    entetes = ouvrir_session(galerie, https=True)
     for route in ('/', '/page.js', '/page.css'):
         assert requete(galerie, route, entetes=entetes)[0] == 200
     liste = lister(galerie, entetes)
@@ -190,6 +194,31 @@ def test_authentification_et_silence(galerie, capfd):
     assert all(len(media['id']) == 64 and '.' not in media['id'] for media in liste)
     assert requete(galerie, '/media/' + liste[0]['id'], entetes=entetes)[0] == 200
     assert capfd.readouterr() == ('', '')
+
+
+def test_expiration_et_format_session(galerie, monkeypatch):
+    instant = 1_700_000_000
+    monkeypatch.setattr(module_galerie, 'time', SimpleNamespace(time=lambda: instant, monotonic=time.monotonic))
+    session = ouvrir_session(galerie)
+    assert ouvrir_session(galerie) != session
+    jeton = session['Cookie'].split('=', 1)[1]
+    expiration, alea, signature = jeton.split('.')
+    assert int(expiration) == instant + 604800
+
+    dernier_caractere = '1' if signature[-1] == '0' else '0'
+    falsifies = (
+        f'{expiration}.{alea}.{signature[:-1]}{dernier_caractere}',
+        f'{int(expiration) + 1}.{alea}.{signature}',
+        f'{expiration}.{alea[:-1]}.{signature}',
+        f'{expiration}.{alea}.{signature}.0',
+        f'0{jeton}',
+    )
+    for invalide in falsifies:
+        assert requete(galerie, '/', entetes={'Cookie': f'{module_galerie.COOKIE}={invalide}'})[0] == 401
+    instant = int(expiration) - 1
+    assert requete(galerie, '/', entetes=session)[0] == 200
+    instant += 1
+    assert requete(galerie, '/', entetes=session)[0] == 401
 
 
 def test_attentes_reservees_aux_cles_invalides(galerie, monkeypatch):
@@ -211,14 +240,16 @@ def test_attentes_reservees_aux_cles_invalides(galerie, monkeypatch):
     monkeypatch.setattr(module_galerie, 'time', SimpleNamespace(
         monotonic=time.monotonic, time=time.time, sleep=attendre,
     ))
+    formulaire = {'Content-Type': 'application/x-www-form-urlencoded'}
     with ThreadPoolExecutor(max_workers=4) as executant:
-        tentatives = [executant.submit(requete, galerie, '/?cle=incorrecte') for _ in range(4)]
+        tentatives = [executant.submit(requete, galerie, '/', 'POST', formulaire, 'cle=incorrecte')
+                      for _ in range(4)]
         try:
             assert quatre_attentes.wait(5)
             assert requete(galerie, '/api/medias')[0] == 401
-            formulaire = {'Content-Type': 'application/x-www-form-urlencoded'}
             assert requete(galerie, '/', 'POST', formulaire, 'autre=champ')[0] == 401
             assert requete(galerie, '/?cle=incorrecte')[0] == 401
+            assert requete(galerie, '/', 'POST', formulaire, 'cle=incorrecte')[0] == 401
             assert requete(galerie, '/api/medias', entetes=session)[0] == 200
         finally:
             terminer.set()
@@ -369,7 +400,24 @@ def test_demarrage_et_lien(tmp_path, monkeypatch, capsys):
     assert not sortie.err
     monkeypatch.setattr(sys, 'argv', ['run_galerie.py', '--port', '5011', '--lien'])
     run_galerie.main()
-    assert capsys.readouterr().out == f'http://127.0.0.1:5011/?cle={cle}\n'
+    assert capsys.readouterr().out == f'http://127.0.0.1:5011/#cle={cle}\n'
+
+
+def test_echec_rotation_preserve_cle(tmp_path, monkeypatch):
+    chemin = tmp_path / 'cle.txt'
+    cle = run_galerie.charger_cle(chemin)
+
+    def remplacer(provisoire, destination):
+        assert provisoire.parent == destination.parent == tmp_path
+        assert provisoire != destination == chemin
+        assert run_galerie.charger_cle(chemin) == cle
+        raise PermissionError
+
+    monkeypatch.setattr(Path, 'replace', remplacer)
+    with pytest.raises(PermissionError):
+        run_galerie.creer_cle(chemin, remplacer=True)
+    assert run_galerie.charger_cle(chemin) == cle
+    assert list(tmp_path.iterdir()) == [chemin]
 
 
 def poster_tri(galerie, route, donnees, session, **entetes):
@@ -382,8 +430,9 @@ def confirmer_suppression(media):
 
 
 def requete_sans_ecoute(tri, inventaire, route, donnees=None):
-    session = secrets.token_hex(32)
-    serveur = SimpleNamespace(tri=tri, inventaire=inventaire, session=session.encode('ascii'))
+    cle = secrets.token_bytes(32)
+    session = module_galerie.creer_session(cle)
+    serveur = SimpleNamespace(tri=tri, inventaire=inventaire, cle=cle)
     methode = 'GET' if donnees is None else 'POST'
     entetes = f'{methode} {route} HTTP/1.0\r\nCookie: {module_galerie.COOKIE}={session}\r\n'
     corps = b''
@@ -660,20 +709,21 @@ def test_garde_persistante_et_suppression_refusee(tmp_path):
             assert lister(galerie, session)[0]['garde'] is nouvelle
 
 
-def test_migration_garde_et_rotation_de_cle(tmp_path):
+def test_migration_garde_et_rotation_de_cle(tmp_path, monkeypatch, capsys):
     racine = tmp_path / 'Photos'
     racine.mkdir()
     image = racine / 'synthese.png'
     Image.new('RGB', (10, 10)).save(image)
     cache = tmp_path / 'vignettes'
-    cle = secrets.token_urlsafe(24)
+    chemin_cle = tmp_path / 'cle.txt'
+    cle = run_galerie.charger_cle(chemin_cle)
     absent = 'f' * 64
     etat = tmp_path / 'gardes.json'
     with serveur_de_test([racine], cle, cache) as serveur:
         galerie = SimpleNamespace(serveur=serveur, cle=cle)
         session = ouvrir_session(galerie)
         ancien_cookie = hmac.digest(cle.encode('utf-8'), b'session', 'sha256').hex()
-        assert session['Cookie'] == f'{module_galerie.COOKIE}={ancien_cookie}'
+        assert requete(galerie, '/', entetes={'Cookie': f'{module_galerie.COOKIE}={ancien_cookie}'})[0] == 401
         ancien = lister(galerie, session)[0]['id']
         etat.write_text(json.dumps([ancien, absent]), encoding='utf-8')
         assert lister(galerie, session)[0]['garde']
@@ -684,9 +734,22 @@ def test_migration_garde_et_rotation_de_cle(tmp_path):
     with serveur_de_test([racine], cle, cache) as serveur:
         assert lister(SimpleNamespace(serveur=serveur), session)[0]['garde']
 
-    nouvelle_cle = secrets.token_urlsafe(24)
+    etat_avant = etat.read_bytes()
+    monkeypatch.setattr(run_galerie, 'DONNEES', tmp_path)
+    monkeypatch.setattr(sys, 'argv', ['run_galerie.py', '--nouvelle-cle', '--port', '5011'])
+
+    def ne_pas_servir(*args):
+        pytest.fail('La rotation a tenté de démarrer la galerie.')
+
+    monkeypatch.setattr(run_galerie, 'creer_serveur', ne_pas_servir)
+    run_galerie.main()
+    nouvelle_cle = run_galerie.charger_cle(chemin_cle)
+    assert nouvelle_cle != cle and etat.read_bytes() == etat_avant
+    assert capsys.readouterr().out.splitlines() == [f'http://127.0.0.1:5011/#cle={nouvelle_cle}',
+                                                  'Relancez la galerie pour appliquer la nouvelle clé.']
     with serveur_de_test([racine], nouvelle_cle, cache) as serveur:
         galerie = SimpleNamespace(serveur=serveur, cle=nouvelle_cle)
+        assert requete(galerie, '/', entetes=session)[0] == 401
         nouvelle_session = ouvrir_session(galerie)
         media, = lister(galerie, nouvelle_session)
         assert media['id'] != ancien and media['garde']

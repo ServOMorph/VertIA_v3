@@ -7,6 +7,7 @@ import hmac
 import json
 import os
 import re
+import secrets
 import shutil
 import stat
 import subprocess
@@ -36,6 +37,7 @@ FORMATS_VIDEOS = {
     '.mov': ('video/quicktime', 'mov'), '.m4v': ('video/mp4', 'mov'),
 }
 STATIQUES_PUBLIQUES = {
+    '/connexion.js': ('connexion.js', 'text/javascript; charset=utf-8'),
     '/page.css': ('page.css', 'text/css; charset=utf-8'),
     '/logo.webp': ('logo.webp', 'image/webp'),
     '/fonts/inter-latin.woff2': ('fonts/inter-latin.woff2', 'font/woff2'),
@@ -45,8 +47,13 @@ STATIQUES = {
     **STATIQUES_PUBLIQUES,
     '/': ('index.html', 'text/html; charset=utf-8'),
     '/page.js': ('page.js', 'text/javascript; charset=utf-8'),
+    '/clips': ('clips.html', 'text/html; charset=utf-8'),
+    '/clips.css': ('clips.css', 'text/css; charset=utf-8'),
+    '/clips.js': ('clips.js', 'text/javascript; charset=utf-8'),
 }
 COOKIE = 'galerie_session'
+DUREE_SESSION = 7 * 24 * 60 * 60
+FORMAT_SESSION = re.compile(r'([1-9][0-9]{0,11})\.[0-9a-f]{32}\.[0-9a-f]{64}')
 ROUTES_TRI = {'/api/garder': 'garde', '/api/supprimer': 'confirmation'}
 DELAI_PROTECTION_TRAVAIL = 15 * 60
 CSP = ("default-src 'self'; base-uri 'none'; frame-ancestors 'none'; "
@@ -58,6 +65,7 @@ CONNEXION = '''<!doctype html>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Accès à la Galerie VertIA</title>
     <link rel="stylesheet" href="/page.css">
+    <script type="module" src="/connexion.js"></script>
 </head>
 <body>
     <main class="ecran">
@@ -74,6 +82,23 @@ CONNEXION = '''<!doctype html>
 </body>
 </html>
 '''.encode('utf-8')
+
+
+def signer_session(cle: bytes, contenu: str) -> str:
+    return hmac.digest(cle, b'galerie:session:v1\0' + contenu.encode('ascii'), 'sha256').hex()
+
+
+def creer_session(cle: bytes) -> str:
+    contenu = f'{int(time.time()) + DUREE_SESSION}.{secrets.token_hex(16)}'
+    return f'{contenu}.{signer_session(cle, contenu)}'
+
+
+def session_valide(cle: bytes, jeton: str) -> bool:
+    format_valide = FORMAT_SESSION.fullmatch(jeton)
+    if not format_valide or int(format_valide[1]) <= time.time():
+        return False
+    contenu, signature = jeton.rsplit('.', 1)
+    return hmac.compare_digest(signature, signer_session(cle, contenu))
 
 
 def est_lien(info: os.stat_result) -> bool:
@@ -573,14 +598,21 @@ def intervalle(entete: str, taille: int) -> tuple[int, int]:
     return premier, dernier
 
 
+def route_clip(chemin):
+    return (chemin in ('/clips', '/clips.css', '/clips.js', '/api/clips')
+            or chemin.startswith(('/api/clips/', '/clip-fichier/')))
+
+
 class ServeurGalerie(ThreadingHTTPServer):
-    def __init__(self, dossiers, cle: str, cache: Path, port: int):
+    def __init__(self, dossiers, cle: str, cache: Path, port: int, dossier_clips=None):
+        from .clips import InventaireClips
+
         self.cle = cle.encode('utf-8')
         if not self.cle:
             raise ValueError('La clé d’accès est vide.')
-        self.session = hmac.digest(self.cle, b'session', 'sha256').hex().encode('ascii')
         self.tri = Tri(cache.parent)
         self.inventaire = Inventaire(dossiers, self.cle, self.tri.corbeille)
+        self.clips = InventaireClips(dossier_clips, self.cle)
         self.vignettes = Vignettes(cache)
         self.places = threading.BoundedSemaphore(64)
         self.attentes_cle = threading.BoundedSemaphore(4)
@@ -686,7 +718,8 @@ class RequeteGalerie(BaseHTTPRequestHandler):
     def connecter(self, cles: list[str]) -> bool:
         if len(cles) != 1 or not hmac.compare_digest(cles[0].encode('utf-8'), self.server.cle):
             return False
-        cookie = f'{COOKIE}={self.server.session.decode()}; Path=/; Max-Age=2592000; HttpOnly; SameSite=Lax'
+        jeton = creer_session(self.server.cle)
+        cookie = f'{COOKIE}={jeton}; Path=/; Max-Age={DUREE_SESSION}; HttpOnly; SameSite=Lax'
         if self.headers.get('X-Forwarded-Proto', '').strip().lower() == 'https':
             cookie += '; Secure'
         self.repondre(303, entetes=[('Set-Cookie', cookie), ('Location', '/')])
@@ -697,7 +730,7 @@ class RequeteGalerie(BaseHTTPRequestHandler):
             session = SimpleCookie(self.headers.get('Cookie', '')).get(COOKIE)
         except CookieError:
             return False
-        return session is not None and hmac.compare_digest(session.value.encode('utf-8'), self.server.session)
+        return session is not None and session_valide(self.server.cle, session.value)
 
     def refuser(self, cle_presentee=False):
         if cle_presentee and self.server.attentes_cle.acquire(blocking=False):
@@ -709,7 +742,8 @@ class RequeteGalerie(BaseHTTPRequestHandler):
 
     def methode_refusee(self):
         if self.authentifie():
-            self.repondre(405, entetes=[('Allow', 'GET, HEAD, POST')])
+            autorisees = 'GET, HEAD' if route_clip(self.path.partition('?')[0]) else 'GET, HEAD, POST'
+            self.repondre(405, entetes=[('Allow', autorisees)])
         else:
             self.refuser()
 
@@ -830,13 +864,7 @@ class RequeteGalerie(BaseHTTPRequestHandler):
             self.repondre(204)
 
     def do_GET(self):
-        chemin, _, query = self.path.partition('?')
-        if self.command == 'GET' and chemin == '/' and query:
-            formulaire = self.lire_formulaire(query)
-            if 'cle' in formulaire:
-                if not self.connecter(formulaire['cle']):
-                    self.refuser(cle_presentee=True)
-                return
+        chemin = self.path.partition('?')[0]
         if chemin not in STATIQUES_PUBLIQUES and not self.authentifie():
             self.refuser()
             return
@@ -852,10 +880,39 @@ class RequeteGalerie(BaseHTTPRequestHandler):
                 self.repondre_json(200, medias)
         elif chemin in ROUTES_TRI:
             self.repondre(405, entetes=[('Allow', 'POST')])
+        elif route_clip(chemin):
+            self.servir_clip(chemin)
         else:
             self.servir_media(chemin)
 
     do_HEAD = do_GET
+
+    def servir_clip(self, chemin):
+        from .clips import LectureClip
+
+        clips = self.server.clips
+        if chemin == '/api/clips':
+            self.repondre_json(200, clips.lister())
+            return
+        if chemin.startswith('/api/clips/'):
+            projet = clips.detail(chemin.removeprefix('/api/clips/'))
+            if projet is None:
+                self.repondre(404)
+            else:
+                self.repondre_json(200, projet)
+            return
+        identifiant = re.fullmatch(r'/clip-fichier/([0-9a-f]{64})', chemin)
+        media = clips.fichier(identifiant[1]) if identifiant else None
+        if media is None:
+            self.repondre(404)
+            return
+        try:
+            with media.ouvrir():
+                pass
+        except OSError:
+            self.repondre(404)
+            return
+        self.diffuser(media, LectureClip(media))
 
     def servir_media(self, chemin):
         route = re.fullmatch(r'/(media|vignette)/([0-9a-f]{64})', chemin)
@@ -911,5 +968,5 @@ class RequeteGalerie(BaseHTTPRequestHandler):
             restant -= len(bloc)
 
 
-def creer_serveur(dossiers, cle: str, cache: Path, port: int = 5000) -> ServeurGalerie:
-    return ServeurGalerie(dossiers, cle, Path(cache), port)
+def creer_serveur(dossiers, cle: str, cache: Path, port: int = 5000, *, dossier_clips=None) -> ServeurGalerie:
+    return ServeurGalerie(dossiers, cle, Path(cache), port, dossier_clips)

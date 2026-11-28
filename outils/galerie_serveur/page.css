@@ -48,6 +48,8 @@ body {
     color: var(--text);
 }
 body:has(dialog[open]) { overflow: hidden; }
+.actions-entete { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.lien-studio { color: var(--accent); padding: .6rem .45rem; text-underline-offset: .2em; }
 [hidden] { display: none !important; }
 h1, h2 { margin: 0; font-family: var(--font-title); line-height: 1.1; }
 button, select, input {

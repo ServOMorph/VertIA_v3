@@ -3,6 +3,8 @@
 Règle : jamais deux exécutants sur les mêmes fichiers en même temps. Claude intègre et commite seul.
 
 ## En cours
+- 2026-11-28 · Codex · clip_dashboard : tableau de bord ludique des clips sur le port 5000 ; livré, relu par Claude et contrôlé au navigateur.
+- 2026-11-28 · Codex · galerie_acces : clé hors du lien, sessions expirantes, changement de clé ; premier lancement arrêté à tort, relancé, livré, relu par Claude, 71 tests rejoués verts.
 - 2026-11-28 · Codex · clip_phase3 : plans, prompts, images et vidéos des clips ; livré, relu par Claude, calcul des images aux fondus corrigé, 96 tests rejoués verts.
 - 2026-11-28 · Codex · clip_phase2 : musique et analyse des clips ; livré, relu par Claude, 57 tests rejoués verts.
 - 2026-11-28 · Codex · clip_phase1 : socle des clips (`outils/clip/`, `run_clip.py`), état, client du portail, brief, script, style ; livré, relu par Claude, commande « oublier » ajoutée, 30 tests rejoués verts.

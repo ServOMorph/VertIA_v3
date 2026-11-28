@@ -30,6 +30,7 @@ Demande utilisateur du 2026-11-28, prioritaire, juste devant le pré-entraîneme
 - Page ludique (esprit jeu : carte des étapes, progression, succès, animations), lisible sur téléphone : suivi complet, tous les fichiers produits, vue « Tableau de bord » et vue « Cinéma ».
 - Lecture seule, derrière la clé de la galerie, limitée à `outputs/clips/`.
 - Tests serveur, contrôle navigateur, revue de sécurité (page exposée sur Internet), redémarrage de la galerie, test manuel sur téléphone.
+- Avant la mise en ligne (accord du 2026-11-28) : renforcement de l'accès (clé hors du lien envoyé au serveur, sessions qui expirent) ; changement de clé par l'utilisateur à son retour au PC.
 
 ## Phase 4 — Montage, transitions, effets, titrage, crédits, export [TODO]
 - Peut être développée pendant les générations de la phase 5.
@@ -43,6 +44,7 @@ Demande utilisateur du 2026-11-28, prioritaire, juste devant le pré-entraîneme
 - Gate : avis de l'utilisateur.
 
 ## Phase 6 — Clip co-créé avec l'utilisateur [TODO]
+- Sujet donné le 2026-11-28 : promotion d'un événement de l'utilisateur, diffusée sur messagerie et chaîne vidéo, avec invitation à prendre rendez-vous (détails hors dépôt, `data/rencontre_ia/`). Usage commercial : licences des modèles à vérifier avant toute génération ; format pour la chaîne vidéo à confirmer ; diffusion après validation du premier test de l'événement.
 - Déroulé pas à pas, une décision à la fois (liste ci-dessous) ; corrections de l'outil.
 - Gate : clip et workflow validés par l'utilisateur.
 
