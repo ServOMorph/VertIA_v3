@@ -3,6 +3,7 @@
 Règle : jamais deux exécutants sur les mêmes fichiers en même temps. Claude intègre et commite seul.
 
 ## En cours
+- 2026-11-28 · Codex · clip_phase1 : socle des clips (`outils/clip/`, `run_clip.py`), état, client du portail, brief, script, style ; livré, relu par Claude, commande « oublier » ajoutée, 30 tests rejoués verts.
 - 2026-11-28 · Codex · galerie_vedette : vidéos longues en premier avec badge, copie du résultat dans outbox/video_longue ; livré, relu par Claude, 75 tests rejoués verts, galerie redémarrée, non commité.
 - 2026-11-28 · Codex · livraison_nettoyage : suppression du dossier de travail après livraison réussie ; livré, relu par Claude, 113 tests rejoués verts, actif après redémarrage du portail, non commité.
 - 2026-11-28 · Codex · galerie_doublons : une vignette par contenu, Garder et Supprimer sur tous les exemplaires ; livré, relu par Claude, 54 tests rejoués verts, galerie redémarrée, non commité.
