@@ -114,6 +114,9 @@ def verrouiller(dossier):
         yield
 
 
+MODELES_IMAGES = ('qwen', 'z_image')
+
+
 class Projet:
     def __init__(self, dossier, donnees):
         self.dossier = dossier
@@ -123,6 +126,21 @@ class Projet:
         self.etapes = donnees['etapes']
         self.demandes = donnees.setdefault('demandes', {})
         self.apercus = donnees.setdefault('apercus', {})
+
+    @property
+    def modele_images(self):
+        """Modèle d'images hors défaut, ou None pour Qwen."""
+        return self.donnees.get('modele_images')
+
+    def choisir_modele_images(self, modele):
+        if modele not in MODELES_IMAGES:
+            raise ErreurClip('Modèle d’images inconnu : qwen ou z_image.')
+        if modele == 'qwen':
+            self.donnees.pop('modele_images', None)
+        else:
+            self.donnees['modele_images'] = modele
+        self.actualiser()
+        self.sauver()
 
     @classmethod
     @contextmanager
@@ -154,6 +172,8 @@ class Projet:
             if donnees['version'] != 1 or donnees['nom'] != nom:
                 raise ValueError
             regler(**donnees['reglages'])
+            if donnees.get('modele_images', 'z_image') != 'z_image':
+                raise ValueError
             for cle in ('choix', 'etapes', 'demandes', 'apercus'):
                 if not isinstance(donnees.get(cle, {}), dict):
                     raise ValueError
@@ -186,6 +206,9 @@ class Projet:
         }
         if etape in ('style', 'musique', 'export'):
             parents['choix'] = self.choix.get(etape)
+        # Absent pour Qwen : les empreintes des projets existants restent identiques.
+        if etape in ('style', 'images', 'titrage') and self.modele_images:
+            parents['modele_images'] = self.modele_images
         return empreinte(parents)
 
     def fichier_intact(self, relatif, attendu):

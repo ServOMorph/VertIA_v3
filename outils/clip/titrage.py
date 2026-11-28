@@ -18,9 +18,15 @@ CREDITS = (
 )
 
 
-def preparer_titrage(reglages, duree, document=None):
+CREDITS_IMAGES = {'z_image': 'Images : Z-Image Turbo (Apache 2.0)'}
+
+
+def preparer_titrage(reglages, duree, document=None, *, modele_images=None):
+    credits = list(CREDITS)
+    if modele_images in CREDITS_IMAGES:
+        credits[1] = CREDITS_IMAGES[modele_images]
     valeurs = dict(titre=reglages['titre'], sous_titre='', titre_debut=min(0.6, duree * 0.2),
-                   titre_fin=min(3.6, duree), credits=list(CREDITS), credits_debut=max(0, duree - 3.4))
+                   titre_fin=min(3.6, duree), credits=credits, credits_debut=max(0, duree - 3.4))
     if document is not None:
         if not isinstance(document, dict) or document.keys() - valeurs.keys():
             raise ErreurClip('Le document de titrage contient des champs invalides.')
@@ -48,7 +54,8 @@ def titrer(projet, source=None):
     analyse = projet.chemin(ANALYSE)
     duree = (duree_analyse(lire_json(analyse)) if analyse.is_file() and projet.etapes['analyse']['etat'] == 'fait'
              else projet.reglages['duree_s'])
-    document = preparer_titrage(projet.reglages, duree, None if source is None else lire_json(source))
+    document = preparer_titrage(projet.reglages, duree, None if source is None else lire_json(source),
+                                modele_images=projet.modele_images)
     destination = projet.chemin(TITRAGE)
     ecrire_json(destination, document)
     projet.terminer('titrage', [TITRAGE])

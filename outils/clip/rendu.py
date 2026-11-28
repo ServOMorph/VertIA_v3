@@ -296,7 +296,7 @@ def exporter(projet, *, brouillon=False, interpolation='repetition', sans_effets
     if brouillon:
         montage = preparer_montage(projet, analyse, brouillon=True)
         effet = preparer_effets(montage['plans'])
-        document_titre = preparer_titrage(projet.reglages, duree)
+        document_titre = preparer_titrage(projet.reglages, duree, modele_images=projet.modele_images)
     else:
         montage = lire_json(projet.chemin(MONTAGE))
         effet = lire_json(projet.chemin(EFFETS))

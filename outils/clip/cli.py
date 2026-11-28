@@ -9,7 +9,7 @@ from .etapes import choisir_script, choisir_style, proposer_script, proposer_sty
 from .musique import choisir_musique, generer_prises, proposer_musique, registre_prises, retoucher_prise
 from .plans import choisir_plans, proposer_plans
 from .portail import Portail
-from .projet import ErreurClip, Projet, regler
+from .projet import MODELES_IMAGES, ErreurClip, Projet, regler
 from .prompts import choisir_prompts, proposer_prompts
 from .visuels import DELAI_VIDEO, etat_videos, produire_images, produire_videos, valider_images
 
@@ -71,6 +71,11 @@ def arguments(argv):
     creer.add_argument('--duree', type=int, default=30, help='durée en secondes, de 10 à 600')
     creer.add_argument('--mode', choices=('auto', 'accompagne'), default='auto', help='mode de travail')
     creer.add_argument('--graine', type=int, default=0, help='graine des générations')
+    creer.add_argument('--modele-images', choices=MODELES_IMAGES, default='qwen',
+                       help='modèle d’images ; z_image pour un usage commercial')
+    modele = commandes.add_parser('modele', help='changer le modèle d’images du projet')
+    modele.add_argument('nom')
+    modele.add_argument('--images', choices=MODELES_IMAGES, required=True, help='modèle d’images')
     etat = commandes.add_parser('etat', help='afficher l’état des étapes')
     etat.add_argument('nom')
 
@@ -173,7 +178,9 @@ def executer(args, portail):
     if args.commande == 'creer':
         titre = args.nom if args.titre is None else args.titre
         reglages = regler(titre, args.theme, args.duree, args.mode, args.graine)
-        with Projet.ouvrir(args.nom, reglages=reglages):
+        with Projet.ouvrir(args.nom, reglages=reglages) as projet:
+            if args.modele_images != 'qwen':
+                projet.choisir_modele_images(args.modele_images)
             print(f'Projet « {args.nom} » créé.')
         return
 
@@ -188,6 +195,10 @@ def executer(args, portail):
             return
         if args.commande == 'musique':
             executer_musique(args, projet, portail)
+            return
+        if args.commande == 'modele':
+            projet.choisir_modele_images(args.images)
+            print(f'Modèle d’images : {args.images}.')
             return
         if args.commande == 'analyse':
             print(analyser_musique(projet))

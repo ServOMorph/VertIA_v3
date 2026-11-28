@@ -185,7 +185,10 @@ def produire_image(projet, portail, n, prompt, graine, reference):
     seed = graine if graine is not None else precedente.get('graine', projet.reglages['graine'] + n)
     ref = reference if reference is not None else precedente.get('reference')
     version = empreinte(prompt)
-    signature = empreinte([version, seed, ref])
+    modele = projet.modele_images
+    if modele and ref is not None:
+        raise ErreurClip('Z-Image ne prend pas d’image de référence. Retirez « --reference ».')
+    signature = empreinte([version, seed, ref, modele] if modele else [version, seed, ref])
     selection = dict(version=version, empreinte=signature, graine=seed, reference=ref)
     variantes = fiche.setdefault('versions', {}).setdefault(version, {})
     if demande and (not precedente or precedente['empreinte'] != signature):
@@ -202,6 +205,8 @@ def produire_image(projet, portail, n, prompt, graine, reference):
         raise ErreurClip('Trois variantes d’image existent déjà pour cette version du prompt.', 11)
 
     params = dict(prompt=prompt['image'], negatif=prompt['negatif'], largeur=768, hauteur=1344, seed=seed)
+    if modele:
+        params['modele'] = modele
     if ref is not None:
         source = localiser(projet, etape, ref['n'], ref['sha256'])
         if source is None:
@@ -251,6 +256,8 @@ def planche_images(projet, plans, prompts):
 def produire_images(projet, portail, numeros=None, *, graine=None, reference=None):
     plans, prompts = donnees_visuelles(projet, 'images')
     selection = plan_selection(plans, numeros)
+    if reference is not None and projet.modele_images:
+        raise ErreurClip('Z-Image ne prend pas d’image de référence. Retirez « --reference ».')
     if graine is not None and (type(graine) is not int or not 0 <= graine < 2**53):
         raise ErreurClip('La graine d’image doit être un entier entre 0 et 9007199254740991.')
     if reference is not None:

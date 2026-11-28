@@ -5,6 +5,7 @@ Lancer les commandes depuis la racine avec le Python de `engines/clip/.venv`.
 ```text
 python run_clip.py creer exemple --theme "Une ville la nuit" --titre "Minuit" --duree 30 --graine 42
 python run_clip.py etat exemple
+python run_clip.py modele exemple --images z_image
 python run_clip.py oublier exemple [cle]
 python run_clip.py script exemple proposer --consigne "Trois scènes"
 python run_clip.py script exemple choisir --fichier chemin/vers/script.md

@@ -210,6 +210,8 @@ def produire_image(projet, portail, style, scene, numero):
         raise ErreurClip('Une scène et son bloc de style dépassent la longueur acceptée par le portail.')
     params = dict(prompt=prompt, negatif=style['negatif'], largeur=480, hauteur=832,
                   seed=projet.reglages['graine'])
+    if projet.modele_images:
+        params['modele'] = projet.modele_images
     signature = empreinte(['image.generer', params])
     fiche = projet.apercus.get(cle, {})
     if fiche.get('empreinte') == signature and projet.fichier_intact(relatif, fiche.get('sha256')):
