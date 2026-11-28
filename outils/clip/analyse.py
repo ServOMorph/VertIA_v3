@@ -2,7 +2,7 @@
 
 import math
 
-from .etapes import sauver_png
+from .etapes import police, sauver_png
 from .musique import MUSIQUE
 from .projet import ErreurClip, ecrire_json
 
@@ -158,11 +158,11 @@ def analyser_audio(chemin):
 
 
 def graphique(analyse):
-    from PIL import Image, ImageDraw, ImageFont
+    from PIL import Image, ImageDraw
 
     image = Image.new('RGB', (1600, 500), '#151725')
     dessin = ImageDraw.Draw(image)
-    police = ImageFont.load_default(size=18)
+    fonte = police('Inter', 18, repli=True)
     gauche, droite, haut, bas = 64, 1568, 75, 431
     duree = analyse['duree_s']
 
@@ -173,7 +173,7 @@ def graphique(analyse):
         debut, fin = x(section['debut']), x(section['fin'])
         dessin.rectangle((debut, haut, fin, bas), fill=('#252c43', '#323451')[index % 2])
         if fin - debut >= 90:
-            dessin.text((debut + 8, haut + 8), f'Section {index + 1}', font=police, fill='white')
+            dessin.text((debut + 8, haut + 8), f'Section {index + 1}', font=fonte, fill='white')
     for temps in analyse['temps']:
         position = x(temps['t'])
         dessin.line((position, haut + 36, position, bas), fill='#636985')
@@ -188,13 +188,13 @@ def graphique(analyse):
     for seconde in range(0, math.floor(duree) + 1, pas):
         position = x(seconde)
         dessin.line((position, bas, position, bas + 8), fill='white')
-        dessin.text((position, bas + 12), f'{seconde} s', font=police, fill='white', anchor='mt')
+        dessin.text((position, bas + 12), f'{seconde} s', font=fonte, fill='white', anchor='mt')
     legendes = [('Niveau RMS', '#82dad2'), ('Temps' if analyse['methode'] == 'temps' else 'Attaques', '#a9aec7'),
                 ('Hausse', '#f9c36b'), ('Chute', '#f28aaa')]
     for index, (libelle, couleur) in enumerate(legendes):
-        dessin.text((gauche + 145 * index, 28), libelle, font=police, fill=couleur)
+        dessin.text((gauche + 145 * index, 28), libelle, font=fonte, fill=couleur)
     if analyse['tempo_bpm']:
-        dessin.text((droite, 28), f'{analyse["tempo_bpm"]:.1f} BPM', font=police, fill='white', anchor='rt')
+        dessin.text((droite, 28), f'{analyse["tempo_bpm"]:.1f} BPM', font=fonte, fill='white', anchor='rt')
     return image
 
 

@@ -1,18 +1,29 @@
 """Propositions, choix et planches pour les étapes script et style."""
 
 import json
+import os
 from pathlib import Path
 import re
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-from .projet import (ErreurClip, copier_atomiquement, ecriture_atomique, ecrire_json,
+from .projet import (ErreurClip, ROOT, copier_atomiquement, ecriture_atomique, ecrire_json,
                      empreinte, empreinte_fichier)
 
 
 SCRIPT = '02_script/script.md'
 STYLES = '03_style/styles.json'
 STYLE = '03_style/style.json'
+
+
+def police(nom, taille, *, repli=False):
+    dossier = Path(os.environ.get('VERTIA_CLIP_POLICES', ROOT / 'engines' / 'clip' / 'polices'))
+    try:
+        return ImageFont.truetype(str(dossier / f'{nom}.ttf'), taille)
+    except OSError:
+        if repli:
+            return ImageFont.load_default(size=taille)
+        raise ErreurClip(f'Police « {nom} » absente ou illisible dans {dossier}.') from None
 
 
 def lire_texte(chemin):
@@ -169,13 +180,13 @@ def choisir_style(projet, identifiant):
 
 def creer_planche(nom, images):
     largeur, hauteur, marge = 160, 277, 12
-    police = ImageFont.load_default(size=20)
+    fonte = police('Inter', 20, repli=True)
     etiquette = ' '.join(nom.split())
     largeur_planche = len(images) * (largeur + marge) + marge
-    while police.getlength(etiquette) > largeur_planche - 2 * marge:
+    while fonte.getlength(etiquette) > largeur_planche - 2 * marge:
         etiquette = etiquette[:-2].rstrip('…') + '…'
     planche = Image.new('RGB', (largeur_planche, hauteur + 56), '#17181d')
-    ImageDraw.Draw(planche).text((marge, 10), etiquette, font=police, fill='white')
+    ImageDraw.Draw(planche).text((marge, 10), etiquette, font=fonte, fill='white')
     for index, chemin in enumerate(images):
         with Image.open(chemin) as image:
             vignette = ImageOps.contain(image.convert('RGB'), (largeur, hauteur),

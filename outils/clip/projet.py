@@ -126,7 +126,7 @@ class Projet:
 
     @classmethod
     @contextmanager
-    def ouvrir(cls, nom, *, reglages=None):
+    def ouvrir(cls, nom, *, reglages=None, actualiser=True):
         dossier = dossier_clip(nom)
         if reglages is not None:
             dossier.mkdir(parents=True, exist_ok=True)
@@ -143,7 +143,7 @@ class Projet:
                 projet.terminer('brief')
             else:
                 projet = cls.charger(chemin, nom)
-                if projet.actualiser():
+                if actualiser and projet.actualiser():
                     projet.sauver()
             yield projet
 
@@ -184,7 +184,7 @@ class Projet:
             parent: {cle: self.etapes[parent].get(cle) for cle in ('entrees', 'fichiers')}
             for parent in DEPENDANCES[etape]
         }
-        if etape in ('style', 'musique'):
+        if etape in ('style', 'musique', 'export'):
             parents['choix'] = self.choix.get(etape)
         return empreinte(parents)
 

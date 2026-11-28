@@ -4,9 +4,9 @@ from contextlib import contextmanager
 import sys
 import time
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageOps
 
-from .etapes import sauver_png
+from .etapes import police, sauver_png
 from .plans import PLANS, lire_json, reel
 from .portail import preparer_inbox
 from .projet import ErreurClip, copier_atomiquement, empreinte, empreinte_fichier
@@ -229,7 +229,7 @@ def planche_images(projet, plans, prompts):
     lignes = (len(plans) + colonnes - 1) // colonnes
     planche = Image.new('RGB', (colonnes * largeur, lignes * hauteur), '#17181d')
     dessin = ImageDraw.Draw(planche)
-    police = ImageFont.load_default(size=13)
+    fonte = police('Inter', 13, repli=True)
     for i, plan in enumerate(plans):
         n = plan['n']
         x, y = i % colonnes * largeur, i // colonnes * hauteur
@@ -240,9 +240,9 @@ def planche_images(projet, plans, prompts):
                                            method=Image.Resampling.LANCZOS)
             planche.paste(vignette, (x + (largeur - vignette.width) // 2, y + 4))
         else:
-            dessin.text((x + 6, y + 8), 'Image à produire', font=police, fill='white')
+            dessin.text((x + 6, y + 8), 'Image à produire', font=fonte, fill='white')
         dessin.text((x + 6, y + hauteur - 27), f'{n:02d}   {plan["debut"]:.2f}–{plan["fin"]:.2f} s',
-                     font=police, fill='white')
+                     font=fonte, fill='white')
     destination = projet.chemin('08_images/planche.png')
     sauver_png(planche, destination)
     return destination

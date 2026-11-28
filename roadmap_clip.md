@@ -43,6 +43,11 @@ Demande utilisateur du 2026-11-28, prioritaire, juste devant le pré-entraîneme
 - Livraison : MP4, bilan (durées réelles, défauts, limites).
 - Gate : avis de l'utilisateur.
 
+## Phase 5-bis — Modèle d'images libre pour l'usage commercial [TODO]
+- Décision du 2026-11-28 : la licence de Qwen-Image 2.1 réserve l'usage à la recherche ou à l'évaluation ; brancher Z-Image Turbo (Apache 2.0, fichiers présents dans `models/comfy/`) à `image.generer`.
+- Choix du modèle dans l'outil de clip et crédits adaptés.
+- Codée pendant la phase 5 ; essai réel après les vidéos du clip test (redémarrage du portail nécessaire).
+
 ## Phase 6 — Clip co-créé avec l'utilisateur [TODO]
 - Sujet donné le 2026-11-28 : promotion d'un événement de l'utilisateur, diffusée sur messagerie et chaîne vidéo, avec invitation à prendre rendez-vous (détails hors dépôt, `data/rencontre_ia/`). Usage commercial : licences des modèles à vérifier avant toute génération ; format pour la chaîne vidéo à confirmer ; diffusion après validation du premier test de l'événement.
 - Déroulé pas à pas, une décision à la fois (liste ci-dessous) ; corrections de l'outil.

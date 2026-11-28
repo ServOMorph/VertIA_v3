@@ -3,6 +3,9 @@
 Règle : jamais deux exécutants sur les mêmes fichiers en même temps. Claude intègre et commite seul.
 
 ## En cours
+- 2026-11-28 · sous-agent Claude (demande utilisateur) · zimage_portail : Z-Image dans `image.generer` (`modules/image`, moteur et outil d’image) ; en cours.
+- 2026-11-28 · agent Claude (demande utilisateur) puis Codex revue_prototype (lecture seule) · préparation d’un nouveau projet, fichiers hors dépôt ; livré, non relu par Claude.
+- 2026-11-28 · Codex · clip_phase4 : montage, effets, titrage, export et contrôles des clips ; livré, relu par Claude, 116 tests rejoués verts.
 - 2026-11-28 · Codex · clip_dashboard : tableau de bord ludique des clips sur le port 5000 ; livré, relu par Claude et contrôlé au navigateur.
 - 2026-11-28 · Codex · galerie_acces : clé hors du lien, sessions expirantes, changement de clé ; premier lancement arrêté à tort, relancé, livré, relu par Claude, 71 tests rejoués verts.
 - 2026-11-28 · Codex · clip_phase3 : plans, prompts, images et vidéos des clips ; livré, relu par Claude, calcul des images aux fondus corrigé, 96 tests rejoués verts.

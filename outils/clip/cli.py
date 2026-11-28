@@ -114,6 +114,18 @@ def arguments(argv):
     analyse = commandes.add_parser('analyse', help='analyser le rythme et la structure de la musique choisie')
     analyse.add_argument('nom')
     arguments_visuels(commandes)
+    montage = commandes.add_parser('montage', help='préparer les sources et les coupes')
+    montage.add_argument('nom')
+    for commande, aide in (('effets', 'préparer les effets réactifs à la musique'),
+                           ('titrage', 'préparer le titre et les crédits')):
+        action = commandes.add_parser(commande, help=aide)
+        action.add_argument('nom')
+        action.add_argument('--fichier', type=Path, help='chemin du document JSON')
+    export = commandes.add_parser('export', help='rendre et contrôler le MP4 vertical')
+    export.add_argument('nom')
+    export.add_argument('--brouillon', action='store_true', help='rendre les plans sans vidéo depuis leur image')
+    export.add_argument('--interpolation', choices=('repetition', 'mouvement'), default='repetition')
+    export.add_argument('--sans-effets', action='store_true', help='désactiver les effets décoratifs')
     oublier = commandes.add_parser('oublier', help='abandonner le suivi d’une demande bloquée')
     oublier.add_argument('nom')
     oublier.add_argument('cle', nargs='?', help='clé de la demande ; sans clé, liste les demandes suivies')
@@ -165,7 +177,11 @@ def executer(args, portail):
             print(f'Projet « {args.nom} » créé.')
         return
 
-    with Projet.ouvrir(args.nom) as projet:
+    brouillon = args.commande == 'export' and args.brouillon
+    with Projet.ouvrir(args.nom, actualiser=not brouillon) as projet:
+        if args.commande in ('montage', 'effets', 'titrage', 'export'):
+            executer_rendu(args, projet)
+            return
         if args.commande == 'etat':
             for etape, fiche in projet.etapes.items():
                 print(f'{etape} : {fiche["etat"]}')
@@ -202,6 +218,26 @@ def executer(args, portail):
         else:
             resultat = choisir_style(projet, args.id)
         print(resultat)
+
+
+def executer_rendu(args, projet):
+    if args.commande == 'montage':
+        from .montage import monter
+
+        print(monter(projet))
+    elif args.commande == 'effets':
+        from .effets import regler_effets
+
+        print(regler_effets(projet, args.fichier))
+    elif args.commande == 'titrage':
+        from .titrage import titrer
+
+        print(titrer(projet, args.fichier))
+    else:
+        from .rendu import exporter
+
+        print(exporter(projet, brouillon=args.brouillon, interpolation=args.interpolation,
+                       sans_effets=args.sans_effets))
 
 
 def main(argv=None, *, portail=None):

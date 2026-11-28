@@ -227,3 +227,10 @@ Gate atteint le 2026-11-20 (21/24 zones IoU >= 0,5, JSON 6/6, `benchmarks/retouc
 1. Hors série de génération et portail démarré : `.venv\Scripts\python.exe outils\video_longue.py --source <votre vidéo.mp4> --segments 2 --nom essai1` : deux demandes vidéo apparaissent l'une après l'autre, le chemin de `video_longue.mp4` s'affiche à la fin.
 2. Lire le résultat : durée environ trois fois la source, raccords sans image figée, mouvement acceptable.
 3. Interrompre (Ctrl+C) pendant un segment puis relancer la même commande : aucune demande en double.
+
+## Studio de clips (galerie, 2026-11-28)
+1. Sur le téléphone, ouvrir le lien de la galerie en remplaçant `?cle=` par `#cle=` : la galerie s’ouvre et la clé disparaît de la barre d’adresse.
+2. Ouvrir « Studio de clips » : carte des étapes, succès, combats en cours, frise des plans.
+3. Onglet « Trésors » : ouvrir un coffre, voir une image en plein écran, écouter une musique.
+4. Onglet « Cinéma » : lancer l’avant-première puis, après livraison, le clip final.
+5. Au retour au PC : `python run_galerie.py --nouvelle-cle`, relancer la galerie, ouvrir le nouveau lien.
