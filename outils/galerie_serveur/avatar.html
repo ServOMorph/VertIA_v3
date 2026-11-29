@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Avatar · Galerie VertIA</title>
+    <link rel="stylesheet" href="/avatar.css">
+    <script type="module" src="/avatar.js"></script>
+</head>
+<body>
+    <header class="barre">
+        <a href="/">← Galerie</a>
+        <label for="projet" hidden>Avatar <select id="projet"></select></label>
+    </header>
+    <main>
+        <div class="entete">
+            <h1>Mon <em>avatar</em></h1>
+            <p id="accroche">Un portrait qui se précise, question après question.</p>
+        </div>
+        <p id="etat" role="status">Chargement…</p>
+        <div id="atelier" hidden>
+            <div class="avancee">
+                <div><strong id="palier"></strong><span id="compte"></span></div>
+                <progress id="progression" max="1" value="0" aria-label="Progression du questionnaire"></progress>
+                <p id="en-cours" hidden></p>
+            </div>
+            <nav class="onglets" aria-label="Vues de l’avatar">
+                <button type="button" data-vue="portrait" aria-controls="portrait" aria-pressed="true">Portrait-robot</button>
+                <button type="button" data-vue="esquisses" aria-controls="esquisses" aria-pressed="false">Esquisses</button>
+                <button type="button" data-vue="studio" aria-controls="studio" aria-pressed="false">Studio</button>
+            </nav>
+            <section id="portrait" aria-label="Portrait-robot">
+                <div id="reponses"></div>
+            </section>
+            <section id="esquisses" aria-label="Esquisses" hidden>
+                <p id="aide-esquisses"></p>
+                <ul id="galerie-esquisses" class="grille"></ul>
+            </section>
+            <section id="studio" aria-label="Studio photo" hidden>
+                <ul id="photos" class="grille"></ul>
+                <button id="planche" class="bouton-planche" type="button" hidden>Voir la planche des quatre vues</button>
+            </section>
+        </div>
+    </main>
+    <dialog id="visionneuse" aria-labelledby="legende">
+        <div class="commandes">
+            <p id="legende"></p>
+            <button type="button" id="fermer" autofocus>Fermer</button>
+        </div>
+        <img id="photo" alt="">
+        <div class="commandes">
+            <button type="button" id="precedent">Précédente</button>
+            <span id="position" aria-live="polite"></span>
+            <button type="button" id="suivant">Suivante</button>
+        </div>
+    </dialog>
+</body>
+</html>

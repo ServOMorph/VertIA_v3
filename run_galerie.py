@@ -15,7 +15,8 @@ from outils.galerie_serveur import serveur
 
 ROOT = Path(__file__).resolve().parent
 DONNEES = ROOT / 'data' / 'galerie'
-creer_serveur = partial(serveur.creer_serveur, dossier_clips=ROOT / 'outputs' / 'clips')
+creer_serveur = partial(serveur.creer_serveur, dossier_clips=ROOT / 'outputs' / 'clips',
+                        dossier_avatars=ROOT / 'outputs' / 'avatar')
 
 
 def creer_cle(chemin: Path, *, remplacer: bool = False) -> str:

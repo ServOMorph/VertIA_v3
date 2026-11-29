@@ -1,0 +1,194 @@
+[
+  {"id": "style", "rubrique": "style", "theme": "Rendu", "texte": "Quel style d'image ?", "libre": "{} style", "choix": [
+    {"id": "photo", "texte": "Photo réaliste", "prompt": "photorealistic photograph, natural skin texture, sharp focus, high detail"},
+    {"id": "peinture", "texte": "Peinture douce", "prompt": "semi-realistic digital painting, soft painterly brushwork, refined detail"},
+    {"id": "anime", "texte": "Anime", "prompt": "polished anime illustration, clean line art, soft cel shading, mature adult face and adult proportions"},
+    {"id": "rendu_3d", "texte": "3D douce", "prompt": "stylized 3D character render, soft global illumination, mature adult face and adult proportions"}
+  ]},
+  {"id": "age", "rubrique": "age", "theme": "Âge", "texte": "Quel âge paraît-elle ?", "libre": null, "choix": [
+    {"id": "a27", "texte": "25 à 29 ans", "prompt": "about 27 years old"},
+    {"id": "a35", "texte": "30 à 40 ans", "prompt": "about 35 years old"},
+    {"id": "a45", "texte": "41 à 50 ans", "prompt": "about 45 years old"},
+    {"id": "a55", "texte": "Plus de 50 ans", "prompt": "about 55 years old"}
+  ]},
+  {"id": "visage_forme", "rubrique": "visage", "theme": "Visage", "texte": "Quelle forme de visage ?", "libre": "face shape: {}", "choix": [
+    {"id": "ovale", "texte": "Ovale", "prompt": "oval face"},
+    {"id": "rond", "texte": "Rond", "prompt": "round face with soft cheeks"},
+    {"id": "coeur", "texte": "En cœur", "prompt": "heart-shaped face with a delicate chin"},
+    {"id": "anguleux", "texte": "Anguleux", "prompt": "angular face with defined cheekbones and jawline"}
+  ]},
+  {"id": "visage_traits", "rubrique": "visage", "theme": "Visage", "texte": "Quels traits ?", "libre": "facial features: {}", "choix": [
+    {"id": "doux", "texte": "Doux", "prompt": "soft gentle facial features"},
+    {"id": "fins", "texte": "Fins", "prompt": "fine delicate facial features"},
+    {"id": "affirmes", "texte": "Affirmés", "prompt": "strong expressive facial features"}
+  ]},
+  {"id": "nez", "rubrique": "visage", "theme": "Visage", "texte": "Et le nez ?", "libre": "nose: {}", "choix": [
+    {"id": "petit", "texte": "Petit", "prompt": "small nose"},
+    {"id": "droit", "texte": "Droit", "prompt": "straight nose"},
+    {"id": "retrousse", "texte": "Retroussé", "prompt": "slightly upturned nose"},
+    {"id": "marque", "texte": "Marqué", "prompt": "prominent characterful nose"}
+  ]},
+  {"id": "levres", "rubrique": "visage", "theme": "Visage", "texte": "Et les lèvres ?", "libre": "lips: {}", "choix": [
+    {"id": "fines", "texte": "Fines", "prompt": "thin lips"},
+    {"id": "naturelles", "texte": "Moyennes", "prompt": "medium natural lips"},
+    {"id": "pleines", "texte": "Pleines", "prompt": "full lips"}
+  ]},
+  {"id": "yeux_couleur", "rubrique": "yeux", "theme": "Yeux", "texte": "Couleur des yeux ?", "libre": "eye color: {}", "choix": [
+    {"id": "bruns", "texte": "Bruns", "prompt": "deep brown eyes"},
+    {"id": "verts", "texte": "Verts", "prompt": "green eyes"},
+    {"id": "bleus", "texte": "Bleus", "prompt": "blue eyes"},
+    {"id": "noisette", "texte": "Noisette", "prompt": "hazel eyes"}
+  ]},
+  {"id": "yeux_forme", "rubrique": "yeux", "theme": "Yeux", "texte": "Forme des yeux ?", "libre": "eye shape: {}", "choix": [
+    {"id": "amande", "texte": "En amande", "prompt": "almond-shaped eyes"},
+    {"id": "grands", "texte": "Grands", "prompt": "large round eyes"},
+    {"id": "etires", "texte": "Étirés", "prompt": "elongated upturned eyes"},
+    {"id": "tombants", "texte": "Un peu tombants", "prompt": "gently downturned eyes"}
+  ]},
+  {"id": "sourcils", "rubrique": "yeux", "theme": "Yeux", "texte": "Les sourcils ?", "libre": "eyebrows: {}", "choix": [
+    {"id": "fins", "texte": "Fins", "prompt": "thin arched eyebrows"},
+    {"id": "naturels", "texte": "Naturels", "prompt": "natural eyebrows"},
+    {"id": "fournis", "texte": "Fournis", "prompt": "thick full eyebrows"}
+  ]},
+  {"id": "cheveux_longueur", "rubrique": "cheveux", "theme": "Cheveux", "texte": "Quelle longueur de cheveux ?", "libre": "hair length: {}", "choix": [
+    {"id": "courts", "texte": "Courts", "prompt": "short hair"},
+    {"id": "mi_longs", "texte": "Mi-longs", "prompt": "shoulder-length hair"},
+    {"id": "longs", "texte": "Longs", "prompt": "long hair"},
+    {"id": "tres_longs", "texte": "Très longs", "prompt": "very long waist-length hair"}
+  ]},
+  {"id": "cheveux_texture", "rubrique": "cheveux", "theme": "Cheveux", "texte": "Quelle texture ?", "libre": "hair texture: {}", "choix": [
+    {"id": "lisses", "texte": "Lisses", "prompt": "straight hair"},
+    {"id": "ondules", "texte": "Ondulés", "prompt": "wavy hair"},
+    {"id": "boucles", "texte": "Bouclés", "prompt": "curly hair"},
+    {"id": "crepus", "texte": "Crépus", "prompt": "coily afro-textured hair"}
+  ]},
+  {"id": "cheveux_couleur", "rubrique": "cheveux", "theme": "Cheveux", "texte": "Quelle couleur ?", "libre": "hair color: {}", "choix": [
+    {"id": "chatains", "texte": "Châtains", "prompt": "chestnut brown hair"},
+    {"id": "blonds", "texte": "Blonds", "prompt": "blonde hair"},
+    {"id": "roux", "texte": "Roux", "prompt": "auburn red hair"},
+    {"id": "noirs", "texte": "Noirs", "prompt": "black hair"}
+  ]},
+  {"id": "coupe_courte", "rubrique": "cheveux", "theme": "Cheveux", "texte": "Quelle coupe courte ?", "libre": "haircut: {}", "si": {"cheveux_longueur": ["courts"]}, "choix": [
+    {"id": "carre", "texte": "Carré court", "prompt": "short bob cut ending at the jaw"},
+    {"id": "pixie", "texte": "Pixie", "prompt": "pixie cut"},
+    {"id": "degrade", "texte": "Dégradé flou", "prompt": "tousled layered short cut"}
+  ]},
+  {"id": "coiffure", "rubrique": "cheveux", "theme": "Cheveux", "texte": "Comment les coiffe-t-elle ?", "libre": "hairstyle: {}", "sauf": {"cheveux_longueur": ["courts"]}, "choix": [
+    {"id": "detaches", "texte": "Détachés", "prompt": "hair worn loose"},
+    {"id": "queue", "texte": "Queue haute", "prompt": "high ponytail"},
+    {"id": "chignon", "texte": "Chignon flou", "prompt": "loose messy bun"},
+    {"id": "tresse", "texte": "Tresse", "prompt": "side braid"}
+  ]},
+  {"id": "frange", "rubrique": "cheveux", "theme": "Cheveux", "texte": "Une frange ?", "libre": "bangs: {}", "choix": [
+    {"id": "sans", "texte": "Sans frange", "prompt": "no bangs, forehead visible"},
+    {"id": "droite", "texte": "Droite", "prompt": "straight blunt bangs"},
+    {"id": "rideau", "texte": "Rideau", "prompt": "curtain bangs"},
+    {"id": "cote", "texte": "Sur le côté", "prompt": "side-swept bangs"}
+  ]},
+  {"id": "peau_teint", "rubrique": "peau", "theme": "Peau", "texte": "Quel teint ?", "libre": "skin tone: {}", "choix": [
+    {"id": "clair", "texte": "Clair", "prompt": "fair skin"},
+    {"id": "dore", "texte": "Doré", "prompt": "warm golden skin"},
+    {"id": "mat", "texte": "Mat", "prompt": "olive tan skin"},
+    {"id": "fonce", "texte": "Foncé", "prompt": "deep dark brown skin"}
+  ]},
+  {"id": "peau_detail", "rubrique": "peau", "theme": "Peau", "texte": "Un détail de peau ?", "libre": "skin detail: {}", "choix": [
+    {"id": "aucun", "texte": "Aucun", "prompt": ""},
+    {"id": "rousseur", "texte": "Rousseurs", "prompt": "light freckles across the nose and cheeks"},
+    {"id": "grain", "texte": "Grain de beauté", "prompt": "a small beauty mark on her cheek"},
+    {"id": "rosees", "texte": "Joues rosées", "prompt": "naturally rosy cheeks"}
+  ]},
+  {"id": "taille", "rubrique": "silhouette", "theme": "Silhouette", "texte": "Quelle taille ?", "libre": "height: {}", "choix": [
+    {"id": "petite", "texte": "Petite", "prompt": "petite short adult stature"},
+    {"id": "moyenne", "texte": "Moyenne", "prompt": "average height"},
+    {"id": "grande", "texte": "Grande", "prompt": "tall stature"}
+  ]},
+  {"id": "carrure", "rubrique": "silhouette", "theme": "Silhouette", "texte": "Quelle silhouette ?", "libre": "body type: {}", "choix": [
+    {"id": "elancee", "texte": "Élancée", "prompt": "slender build"},
+    {"id": "athletique", "texte": "Athlétique", "prompt": "athletic toned build"},
+    {"id": "moyenne", "texte": "Moyenne", "prompt": "average build"},
+    {"id": "ronde", "texte": "Ronde", "prompt": "soft plus-size build"}
+  ]},
+  {"id": "expression", "rubrique": "expression", "theme": "Expression", "texte": "Quelle expression ?", "libre": "expression: {}", "choix": [
+    {"id": "sourire", "texte": "Sourire doux", "prompt": "gentle warm smile"},
+    {"id": "rieuse", "texte": "Grand sourire", "prompt": "bright joyful smile"},
+    {"id": "calme", "texte": "Calme", "prompt": "calm peaceful expression"},
+    {"id": "malice", "texte": "Malicieuse", "prompt": "playful mischievous half smile"}
+  ]},
+  {"id": "maquillage", "rubrique": "expression", "theme": "Expression", "texte": "Du maquillage ?", "libre": "makeup: {}", "choix": [
+    {"id": "aucun", "texte": "Aucun", "prompt": "no makeup"},
+    {"id": "leger", "texte": "Léger", "prompt": "light natural makeup"},
+    {"id": "soigne", "texte": "Soigné", "prompt": "elegant polished makeup"},
+    {"id": "colore", "texte": "Coloré", "prompt": "colorful artistic eye makeup"}
+  ]},
+  {"id": "tenue_style", "rubrique": "tenue", "theme": "Tenue", "texte": "Quel style de tenue ?", "libre": "outfit: {}", "choix": [
+    {"id": "decontractee", "texte": "Décontractée", "prompt": "casual outfit with a soft knit sweater and straight jeans"},
+    {"id": "elegante", "texte": "Élégante", "prompt": "elegant outfit with a tailored blazer, a buttoned blouse and trousers"},
+    {"id": "boheme", "texte": "Bohème", "prompt": "bohemian outfit with a long flowing long-sleeved dress and a knitted cardigan"},
+    {"id": "maillot", "texte": "Maillot de bain", "prompt": "tasteful beach swimwear"}
+  ]},
+  {"id": "maillot_coupe", "rubrique": "tenue", "theme": "Tenue", "texte": "Quelle coupe de maillot ?", "libre": "swimsuit cut: {}", "si": {"tenue_style": ["maillot"]}, "choix": [
+    {"id": "une_piece", "texte": "Une pièce", "prompt": "classic one-piece swimsuit"},
+    {"id": "triangle", "texte": "Bikini triangle", "prompt": "classic triangle bikini with modest coverage"},
+    {"id": "taille_haute", "texte": "Taille haute", "prompt": "high-waisted two-piece swimsuit"},
+    {"id": "tankini", "texte": "Tankini", "prompt": "tankini swimsuit"}
+  ]},
+  {"id": "maillot_couleur", "rubrique": "tenue", "theme": "Tenue", "texte": "Quelle couleur de maillot ?", "libre": "swimsuit color: {}", "si": {"tenue_style": ["maillot"]}, "choix": [
+    {"id": "noir", "texte": "Noir", "prompt": "black swimsuit fabric"},
+    {"id": "blanc", "texte": "Blanc cassé", "prompt": "off-white opaque swimsuit fabric"},
+    {"id": "emeraude", "texte": "Vert émeraude", "prompt": "emerald green swimsuit fabric"},
+    {"id": "terracotta", "texte": "Terracotta", "prompt": "terracotta swimsuit fabric"}
+  ]},
+  {"id": "tenue_couleur", "rubrique": "tenue", "theme": "Tenue", "texte": "Quelles couleurs ?", "libre": "clothing colors: {}", "sauf": {"tenue_style": ["maillot"]}, "choix": [
+    {"id": "neutres", "texte": "Neutres", "prompt": "neutral beige and cream clothing colors"},
+    {"id": "pastel", "texte": "Pastel", "prompt": "soft pastel clothing colors"},
+    {"id": "vives", "texte": "Vives", "prompt": "vivid bright clothing colors"},
+    {"id": "sombres", "texte": "Sombres", "prompt": "deep dark clothing colors"}
+  ]},
+  {"id": "chaussures", "rubrique": "tenue", "theme": "Tenue", "texte": "Quelles chaussures ?", "libre": "shoes: {}", "sauf": {"tenue_style": ["maillot"]}, "choix": [
+    {"id": "baskets", "texte": "Baskets", "prompt": "clean sneakers"},
+    {"id": "bottines", "texte": "Bottines", "prompt": "leather ankle boots"},
+    {"id": "sandales", "texte": "Sandales", "prompt": "flat sandals"},
+    {"id": "escarpins", "texte": "Escarpins", "prompt": "low-heeled pumps"}
+  ]},
+  {"id": "maillot_pieds", "rubrique": "tenue", "theme": "Tenue", "texte": "Et aux pieds ?", "libre": "footwear: {}", "si": {"tenue_style": ["maillot"]}, "choix": [
+    {"id": "pieds_nus", "texte": "Pieds nus", "prompt": "barefoot"},
+    {"id": "sandales", "texte": "Sandales", "prompt": "flat sandals"},
+    {"id": "espadrilles", "texte": "Espadrilles", "prompt": "espadrilles"}
+  ]},
+  {"id": "accessoire", "rubrique": "tenue", "theme": "Tenue", "texte": "Un accessoire ?", "libre": "accessory: {}", "choix": [
+    {"id": "aucun", "texte": "Aucun", "prompt": ""},
+    {"id": "lunettes", "texte": "Lunettes", "prompt": "thin-framed glasses"},
+    {"id": "boucles", "texte": "Boucles d'oreilles", "prompt": "small earrings"},
+    {"id": "collier", "texte": "Collier fin", "prompt": "a fine pendant necklace"}
+  ]},
+  {"id": "maillot_decor", "rubrique": "ambiance", "theme": "Ambiance", "texte": "Quel décor d'été ?", "libre": "setting: {}", "si": {"tenue_style": ["maillot"]}, "choix": [
+    {"id": "plage", "texte": "Plage", "prompt": "quiet sandy beach with a blurred sea horizon"},
+    {"id": "piscine", "texte": "Piscine", "prompt": "sunny poolside with a blurred blue pool"},
+    {"id": "terrasse", "texte": "Terrasse au soleil", "prompt": "sunlit Mediterranean terrace"},
+    {"id": "studio", "texte": "Fond sobre", "prompt": "plain soft studio background"}
+  ]},
+  {"id": "ambiance_lieu", "rubrique": "ambiance", "theme": "Ambiance", "texte": "Dans quel décor ?", "libre": "setting: {}", "sauf": {"tenue_style": ["maillot"]}, "choix": [
+    {"id": "studio", "texte": "Fond sobre", "prompt": "plain soft studio background"},
+    {"id": "cosy", "texte": "Intérieur cosy", "prompt": "cozy living room with warm blurred background"},
+    {"id": "jardin", "texte": "Jardin", "prompt": "lush garden with blurred greenery"},
+    {"id": "ville", "texte": "Ville le soir", "prompt": "city street in the evening with soft blurred lights"}
+  ]},
+  {"id": "ambiance_lumiere", "rubrique": "ambiance", "theme": "Ambiance", "texte": "Quelle lumière ?", "libre": "lighting: {}", "choix": [
+    {"id": "jour", "texte": "Jour doux", "prompt": "soft natural daylight"},
+    {"id": "doree", "texte": "Dorée", "prompt": "golden hour light"},
+    {"id": "nette", "texte": "Studio nette", "prompt": "crisp even studio lighting"},
+    {"id": "tamisee", "texte": "Tamisée", "prompt": "warm dim ambient light"}
+  ]},
+  {"id": "presence", "rubrique": "personnalite", "theme": "Personnalité", "texte": "Que dégage-t-elle ?", "libre": "personality: {}", "choix": [
+    {"id": "chaleureuse", "texte": "Chaleur", "prompt": "warm caring presence"},
+    {"id": "petillante", "texte": "Pétillance", "prompt": "lively sparkling energy"},
+    {"id": "sereine", "texte": "Sérénité", "prompt": "serene thoughtful presence"},
+    {"id": "assuree", "texte": "Assurance", "prompt": "confident self-assured presence"}
+  ]},
+  {"id": "signe", "rubrique": "signe", "theme": "Détail", "texte": "Un signe distinctif ?", "libre": "distinctive detail: {}", "choix": [
+    {"id": "aucun", "texte": "Aucun", "prompt": ""},
+    {"id": "meche", "texte": "Mèche colorée", "prompt": "a single colored streak in her hair"},
+    {"id": "fossettes", "texte": "Fossettes", "prompt": "dimples when smiling"},
+    {"id": "echarpe", "texte": "Écharpe fétiche", "prompt": "a favorite light scarf around her neck"}
+  ]}
+]

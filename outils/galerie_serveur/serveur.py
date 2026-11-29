@@ -50,6 +50,9 @@ STATIQUES = {
     '/clips': ('clips.html', 'text/html; charset=utf-8'),
     '/clips.css': ('clips.css', 'text/css; charset=utf-8'),
     '/clips.js': ('clips.js', 'text/javascript; charset=utf-8'),
+    '/avatar': ('avatar.html', 'text/html; charset=utf-8'),
+    '/avatar.css': ('avatar.css', 'text/css; charset=utf-8'),
+    '/avatar.js': ('avatar.js', 'text/javascript; charset=utf-8'),
 }
 COOKIE = 'galerie_session'
 DUREE_SESSION = 7 * 24 * 60 * 60
@@ -603,8 +606,15 @@ def route_clip(chemin):
             or chemin.startswith(('/api/clips/', '/clip-fichier/')))
 
 
+def route_avatar(chemin):
+    return (chemin in ('/avatar', '/avatar.css', '/avatar.js', '/api/avatars')
+            or chemin.startswith(('/api/avatars/', '/avatar-fichier/')))
+
+
 class ServeurGalerie(ThreadingHTTPServer):
-    def __init__(self, dossiers, cle: str, cache: Path, port: int, dossier_clips=None):
+    def __init__(self, dossiers, cle: str, cache: Path, port: int, dossier_clips=None,
+                 dossier_avatars=None):
+        from .avatar import InventaireAvatars
         from .clips import InventaireClips
 
         self.cle = cle.encode('utf-8')
@@ -613,6 +623,7 @@ class ServeurGalerie(ThreadingHTTPServer):
         self.tri = Tri(cache.parent)
         self.inventaire = Inventaire(dossiers, self.cle, self.tri.corbeille)
         self.clips = InventaireClips(dossier_clips, self.cle)
+        self.avatars = InventaireAvatars(dossier_avatars, self.cle)
         self.vignettes = Vignettes(cache)
         self.places = threading.BoundedSemaphore(64)
         self.attentes_cle = threading.BoundedSemaphore(4)
@@ -742,7 +753,9 @@ class RequeteGalerie(BaseHTTPRequestHandler):
 
     def methode_refusee(self):
         if self.authentifie():
-            autorisees = 'GET, HEAD' if route_clip(self.path.partition('?')[0]) else 'GET, HEAD, POST'
+            chemin = self.path.partition('?')[0]
+            lecture_seule = route_clip(chemin) or route_avatar(chemin)
+            autorisees = 'GET, HEAD' if lecture_seule else 'GET, HEAD, POST'
             self.repondre(405, entetes=[('Allow', autorisees)])
         else:
             self.refuser()
@@ -882,6 +895,10 @@ class RequeteGalerie(BaseHTTPRequestHandler):
             self.repondre(405, entetes=[('Allow', 'POST')])
         elif route_clip(chemin):
             self.servir_clip(chemin)
+        elif route_avatar(chemin):
+            from .avatar import servir
+
+            servir(self, chemin)
         else:
             self.servir_media(chemin)
 
@@ -968,5 +985,6 @@ class RequeteGalerie(BaseHTTPRequestHandler):
             restant -= len(bloc)
 
 
-def creer_serveur(dossiers, cle: str, cache: Path, port: int = 5000, *, dossier_clips=None) -> ServeurGalerie:
-    return ServeurGalerie(dossiers, cle, Path(cache), port, dossier_clips)
+def creer_serveur(dossiers, cle: str, cache: Path, port: int = 5000, *, dossier_clips=None,
+                  dossier_avatars=None) -> ServeurGalerie:
+    return ServeurGalerie(dossiers, cle, Path(cache), port, dossier_clips, dossier_avatars)
