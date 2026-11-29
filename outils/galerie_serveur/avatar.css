@@ -86,7 +86,7 @@ progress::-moz-progress-bar { background: var(--corail); }
 #en-cours { margin-top: .55rem; font-size: .88rem; color: var(--corail); }
 .onglets {
     display: grid;
-    grid-template-columns: 1.4fr 1fr 1fr;
+    grid-template-columns: 1.35fr repeat(3, minmax(0, 1fr));
     gap: .25rem;
     margin-block: .9rem;
     padding: .25rem;
@@ -122,6 +122,24 @@ div.cliche { justify-items: center; border: 1px dashed var(--corail); background
 .badge.choisie { background: var(--sauge); }
 .cliche.retenue { border: 3px solid var(--corail); }
 .bouton-planche { display: block; margin: 1rem auto 0; background: var(--encre); color: var(--carte); }
+#form-creation { display: grid; gap: .6rem; }
+#form-creation label { font-weight: 600; }
+#consigne {
+    width: 100%;
+    resize: vertical;
+    padding: .65rem;
+    border: 1px solid var(--trait);
+    border-radius: .65rem;
+    background: var(--fond);
+    color: var(--encre);
+    font: inherit;
+}
+#generer { justify-self: start; background: var(--encre); color: var(--carte); }
+#duree-creation, #etat-creation, #erreur-creation { font-size: .88rem; }
+#duree-creation { color: var(--discret); }
+#erreur-creation { color: var(--corail); }
+#etat-creation:empty { display: none; }
+#galerie-creations .cliche img { aspect-ratio: 1; object-fit: contain; }
 dialog {
     position: fixed;
     inset: 0;

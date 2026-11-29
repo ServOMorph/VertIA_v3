@@ -3,6 +3,7 @@
 Règle : jamais deux exécutants sur les mêmes fichiers en même temps. Claude intègre et commite seul.
 
 ## En cours
+- 2026-11-29 · Codex · avatar_creations : générer avec l’avatar depuis la page Avatar ; livré, relu par Claude, tests rejoués verts, galerie relancée.
 - 2026-11-28 · Codex · zimage_clip : refusé (quota 5 h) ; codé par Claude, 118 tests verts.
 - 2026-11-28 · sous-agent Claude (demande utilisateur) · avatar : questionnaire, génération des vues et page dans la galerie ; livré, tests rejoués par Claude verts, commité le 2026-11-29 avec l’accord de l’utilisateur.
 - 2026-11-28 · sous-agent Claude (demande utilisateur) · zimage_portail : Z-Image dans `image.generer` ; livré (essai GPU restant), tests rejoués par Claude verts.

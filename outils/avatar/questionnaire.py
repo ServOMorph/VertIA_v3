@@ -46,19 +46,19 @@ def normaliser(texte):
     return ''.join(c for c in texte if not unicodedata.combining(c)).replace('’', "'")
 
 
-def verifier_texte(texte):
+def verifier_texte(texte, *, limite=LIMITE_TEXTE, citer=True):
     if not isinstance(texte, str) or not texte.strip():
         raise ErreurAvatar('Le texte est vide.')
     texte = ' '.join(texte.split())
-    if len(texte) > LIMITE_TEXTE:
-        raise ErreurAvatar(f'Le texte dépasse {LIMITE_TEXTE} caractères.')
+    if len(texte) > limite:
+        raise ErreurAvatar(f'Le texte dépasse {limite} caractères.')
     if any(c in '<>{}|' or not c.isprintable() for c in texte):
         raise ErreurAvatar('Le texte contient un caractère non accepté.')
     examine = PERMIS.sub(' ', normaliser(texte))
     for message, motif in INTERDITS:
         trouve = re.search(motif, examine)
         if trouve:
-            raise ErreurAvatar(f'Texte refusé (« {trouve[0]} »). {message}')
+            raise ErreurAvatar(f'Texte refusé (« {trouve[0]} »). {message}' if citer else message)
     return texte
 
 

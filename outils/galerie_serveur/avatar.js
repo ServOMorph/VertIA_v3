@@ -8,6 +8,9 @@ let chargement = false;
 let serie = [];
 let position = 0;
 let depart = null;
+let avatarAffiche = null;
+let lancement = false;
+let creationAttendue = null;
 
 function element(tag, contenu, classe) {
     const noeud = document.createElement(tag);
@@ -135,11 +138,60 @@ function afficherStudio(avatar) {
         ? () => ouvrir([{ fichier: avatar.planche, legende: 'Planche des quatre vues' }], 0) : null;
 }
 
+function titreCreation(creation) {
+    return `Création ${creation.numero}`;
+}
+
+function etatCreation(creation) {
+    if (creation.statut === 'en_cours') return 'En cours';
+    return creation.statut === 'livree' ? 'Livrée' : 'Échec';
+}
+
+function actualiserFormulaire() {
+    const avatar = avatarAffiche?.nom === choix ? avatarAffiche : null;
+    const face = avatar?.vues.face?.fichier;
+    const creations = avatar?.creations;
+    const attente = creationAttendue?.nom === choix;
+    const derniere = creations?.[0];
+    const enCours = attente || creations?.some(creation => creation.statut === 'en_cours');
+    id('generer').disabled = !creations || !face || lancement || enCours;
+    id('consigne').readOnly = lancement;
+    const etat = lancement ? 'Envoi de la demande…'
+        : attente ? 'En cours. La galerie actualise automatiquement le suivi.'
+        : derniere ? `${titreCreation(derniere)} · ${etatCreation(derniere)}`
+        : avatar && !creations ? 'Les créations sont momentanément indisponibles.'
+        : avatar && !face ? 'Une vue de face est nécessaire pour créer une image.' : '';
+    if (id('etat-creation').textContent !== etat) id('etat-creation').textContent = etat;
+}
+
+function afficherCreations(avatar) {
+    const creations = avatar.creations ?? [];
+    if (creationAttendue?.nom === avatar.nom
+            && creations.some(creation => creation.numero === creationAttendue.numero)) {
+        creationAttendue = null;
+    }
+    actualiserFormulaire();
+    const livrees = creations.filter(creation => creation.fichier);
+    const cliches = livrees.map(creation => ({ fichier: creation.fichier, legende: titreCreation(creation) }));
+    let index = 0;
+    id('galerie-creations').replaceChildren(...creations.map(creation => {
+        const titre = titreCreation(creation);
+        const badge = element('span', etatCreation(creation), creation.fichier ? 'badge choisie' : 'badge');
+        if (creation.fichier) return ligne(cliche(cliches, index++, titre, [badge], false));
+        const carte = element('div', null, 'cliche');
+        carte.append(element('strong', titre), badge,
+            element('p', creation.message || 'La galerie actualise automatiquement le suivi.'));
+        return ligne(carte);
+    }));
+}
+
 function afficher(avatar) {
+    avatarAffiche = avatar;
     afficherProgression(avatar);
     afficherPortrait(avatar);
     afficherEsquisses(avatar);
     afficherStudio(avatar);
+    afficherCreations(avatar);
     if (!vueChoisie) {
         vueChoisie = true;
         const photos = Object.values(avatar.vues).some(vue => vue.fichier);
@@ -150,6 +202,45 @@ function afficher(avatar) {
 function message(contenu) {
     id('etat').textContent = contenu;
     id('etat').hidden = !contenu;
+}
+
+function erreurCreation(contenu) {
+    id('erreur-creation').textContent = contenu;
+    id('erreur-creation').hidden = !contenu;
+}
+
+async function generer(evenement) {
+    evenement.preventDefault();
+    if (id('generer').disabled) return;
+    const nom = choix;
+    const consigne = id('consigne').value;
+    lancement = true;
+    erreurCreation('');
+    actualiserFormulaire();
+    try {
+        const reponse = await fetch(`/api/avatars/${encodeURIComponent(nom)}/creations`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Galerie': '1' },
+            body: JSON.stringify({ consigne }),
+            signal: AbortSignal.timeout(15000),
+        });
+        const resultat = await reponse.json();
+        if (!reponse.ok) {
+            if (nom === choix) erreurCreation(resultat.erreur);
+            return;
+        }
+        creationAttendue = { nom, numero: resultat.numero };
+        signature = '';
+        if (nom === choix) id('consigne').value = '';
+    } catch {
+        if (nom === choix) {
+            erreurCreation('La galerie n’a pas pu confirmer l’envoi. Vérifiez l’état avant de réessayer.');
+        }
+    } finally {
+        lancement = false;
+        actualiserFormulaire();
+        actualiser();
+    }
 }
 
 async function lire(chemin) {
@@ -204,10 +295,14 @@ async function actualiser() {
 }
 
 for (const onglet of onglets) onglet.addEventListener('click', () => afficherVue(onglet.dataset.vue));
+id('form-creation').addEventListener('submit', generer);
 id('projet').addEventListener('change', evenement => {
     choix = evenement.target.value;
     vueChoisie = false;
     signature = '';
+    id('consigne').value = '';
+    erreurCreation('');
+    actualiserFormulaire();
     actualiser();
 });
 id('fermer').addEventListener('click', () => id('visionneuse').close());

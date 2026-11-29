@@ -28,6 +28,7 @@
                 <button type="button" data-vue="portrait" aria-controls="portrait" aria-pressed="true">Portrait-robot</button>
                 <button type="button" data-vue="esquisses" aria-controls="esquisses" aria-pressed="false">Esquisses</button>
                 <button type="button" data-vue="studio" aria-controls="studio" aria-pressed="false">Studio</button>
+                <button type="button" data-vue="creations" aria-controls="creations" aria-pressed="false">Créations</button>
             </nav>
             <section id="portrait" aria-label="Portrait-robot">
                 <div id="reponses"></div>
@@ -39,6 +40,18 @@
             <section id="studio" aria-label="Studio photo" hidden>
                 <ul id="photos" class="grille"></ul>
                 <button id="planche" class="bouton-planche" type="button" hidden>Voir la planche des quatre vues</button>
+            </section>
+            <section id="creations" aria-label="Créations" hidden>
+                <form id="form-creation" class="theme">
+                    <label for="consigne">Décrivez la scène à créer</label>
+                    <textarea id="consigne" maxlength="300" rows="3" required
+                              aria-describedby="duree-creation etat-creation"></textarea>
+                    <button id="generer" type="submit" disabled>Générer</button>
+                    <p id="duree-creation">Environ 15 minutes. L’entraînement local se met en pause pendant ce temps.</p>
+                    <p id="etat-creation" role="status"></p>
+                    <p id="erreur-creation" role="alert" hidden></p>
+                </form>
+                <ul id="galerie-creations" class="grille"></ul>
             </section>
         </div>
     </main>

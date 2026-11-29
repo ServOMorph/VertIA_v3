@@ -1,4 +1,4 @@
-"""Consultation en lecture seule des avatars pour la galerie."""
+"""Consultation des avatars et présentation de leurs créations."""
 from __future__ import annotations
 
 import hmac
@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 
 from outils.avatar import composition, questionnaire
+from outils.avatar.creations import DOSSIER, MESSAGES, Creations
 from outils.avatar.projet import (GENERATION, NOM_AVATAR, REPONSES, decoder, generation_vide,
                                   verifier_generation, verifier_reponses)
 
@@ -30,6 +31,7 @@ class InventaireAvatars:
         self.verrou = threading.Lock()
         self.expiration = 0.0
         self.fichiers = {}
+        self.creations = Creations(self)
 
     def relever(self, dossier, chemin, mime='image/png'):
         try:
@@ -41,7 +43,7 @@ class InventaireAvatars:
         identifiant = hmac.digest(self.cle, b'avatar\0' + os.fsencode(chemin), 'sha256').hex()
         return FichierClip(identifiant, dossier, chemin, mime, None, info)
 
-    def projets(self):
+    def dossiers(self):
         try:
             if self.racine is None or not dossier_sur(self.racine):
                 return
@@ -50,13 +52,23 @@ class InventaireAvatars:
             return
         for dossier in dossiers:
             try:
-                if (NOM_AVATAR.fullmatch(dossier.name) and dossier_sur(dossier)
-                        and (reponses := self.relever(dossier, dossier / REPONSES))):
-                    yield dossier, reponses
+                if NOM_AVATAR.fullmatch(dossier.name) and dossier_sur(dossier):
+                    yield dossier
             except OSError:
                 continue
 
-    def images(self, dossier):
+    def projets(self):
+        for dossier in self.dossiers():
+            if reponses := self.relever(dossier, dossier / REPONSES):
+                yield dossier, reponses
+
+    def lire_creations(self, dossier):
+        try:
+            return self.creations.lire(dossier)
+        except ERREURS_ETAT:
+            return []
+
+    def images(self, dossier, creations=None):
         for nom in DOSSIERS_IMAGES:
             try:
                 if not dossier_sur(dossier / nom):
@@ -66,6 +78,13 @@ class InventaireAvatars:
                 continue
             for chemin in chemins:
                 if chemin.suffix == '.png' and (media := self.relever(dossier, chemin)):
+                    yield media
+        if creations is None:
+            creations = self.lire_creations(dossier)
+        for creation in creations:
+            if creation['statut'] == 'livree' and creation.get('fichier'):
+                media = self.relever(dossier, dossier / DOSSIER / creation['fichier'])
+                if media:
                     yield media
 
     def fichier(self, identifiant):
@@ -119,18 +138,35 @@ class InventaireAvatars:
         if trouve is None:
             return None
         dossier, fiche_reponses = trouve
-        medias = {media.chemin.relative_to(dossier).as_posix(): media for media in self.images(dossier)}
+        creations = self.lire_creations(dossier)
+        medias = {media.chemin.relative_to(dossier).as_posix(): media
+                  for media in self.images(dossier, creations)}
         with self.verrou:
             self.fichiers.update((media.identifiant, media) for media in medias.values())
+        liste = self.decrire_creations(creations, medias)
         vide = dict(etat_disponible=False, progression=dict(repondues=0, total=0), portrait=[],
                     esquisses=[], vues={}, planche=None, en_cours=0)
         try:
             resume = self.resume(dossier, fiche_reponses)
             reponses = self.lire(dossier, REPONSES, verifier_reponses)
             images = self.lire(dossier, GENERATION, verifier_generation, generation_vide)
-            return dict(resume, **self.composer(reponses, images, medias))
+            return dict(resume, creations=liste, **self.composer(reponses, images, medias))
         except ERREURS_ETAT:
-            return dict(nom=nom, date=None, **vide)
+            return dict(nom=nom, date=None, creations=liste, **vide)
+
+    @staticmethod
+    def decrire_creations(creations, medias):
+        resultat = []
+        for creation in reversed(creations):
+            media = medias.get(f"{DOSSIER}/{creation.get('fichier')}")
+            statut = creation['statut']
+            message = MESSAGES.get(creation.get('erreur'))
+            if statut == 'livree' and media is None:
+                statut, message = 'echec', 'Le fichier de cette création est introuvable.'
+            resultat.append(dict(numero=creation['numero'], date=date(creation['date']),
+                                 statut=statut, message=message,
+                                 fichier=media.description() if media else None))
+        return resultat
 
     @staticmethod
     def composer(reponses, images, medias):

@@ -611,6 +611,9 @@ def route_avatar(chemin):
             or chemin.startswith(('/api/avatars/', '/avatar-fichier/')))
 
 
+ROUTE_CREATION = re.compile(r'/api/avatars/([^/]+)/creations')
+
+
 class ServeurGalerie(ThreadingHTTPServer):
     def __init__(self, dossiers, cle: str, cache: Path, port: int, dossier_clips=None,
                  dossier_avatars=None):
@@ -628,6 +631,7 @@ class ServeurGalerie(ThreadingHTTPServer):
         self.places = threading.BoundedSemaphore(64)
         self.attentes_cle = threading.BoundedSemaphore(4)
         super().__init__(('127.0.0.1', port), RequeteGalerie)
+        self.avatars.creations.reprendre()
 
     def process_request(self, request, client_address):
         if not self.places.acquire(blocking=False):
@@ -756,6 +760,8 @@ class RequeteGalerie(BaseHTTPRequestHandler):
             chemin = self.path.partition('?')[0]
             lecture_seule = route_clip(chemin) or route_avatar(chemin)
             autorisees = 'GET, HEAD' if lecture_seule else 'GET, HEAD, POST'
+            if ROUTE_CREATION.fullmatch(chemin):
+                autorisees = 'POST'
             self.repondre(405, entetes=[('Allow', autorisees)])
         else:
             self.refuser()
@@ -763,6 +769,9 @@ class RequeteGalerie(BaseHTTPRequestHandler):
     def do_POST(self):
         if self.path in ROUTES_TRI:
             self.trier(ROUTES_TRI[self.path])
+            return
+        if route := ROUTE_CREATION.fullmatch(self.path.partition('?')[0]):
+            self.creer_avatar(route[1])
             return
         longueurs = self.headers.get_all('Content-Length', [])
         if (self.path == '/' and self.headers.get_content_type() == 'application/x-www-form-urlencoded'
@@ -808,10 +817,7 @@ class RequeteGalerie(BaseHTTPRequestHandler):
             return False
         return False
 
-    def trier(self, champ):
-        if not self.authentifie():
-            self.refuser()
-            return
+    def lire_action(self, limite, message_invalide):
         if self.headers.get_all('X-Galerie') != ['1'] or not self.origine_autorisee():
             self.erreur_tri(403, 'Action refusée.')
             return
@@ -825,8 +831,8 @@ class RequeteGalerie(BaseHTTPRequestHandler):
             self.erreur_tri(400, 'Longueur de requête invalide.')
             return
         longueur = longueurs[0].lstrip('0') or '0'
-        if len(longueur) > 4 or int(longueur) > 1024:
-            self.erreur_tri(413, 'La requête dépasse 1 Kio.')
+        if len(longueur) > 4 or int(longueur) > limite:
+            self.erreur_tri(413, f'La requête dépasse {limite // 1024} Kio.')
             return
         try:
             taille = int(longueur)
@@ -834,15 +840,50 @@ class RequeteGalerie(BaseHTTPRequestHandler):
             if len(corps) != taille:
                 raise ValueError
             donnees = json.loads(corps.decode('utf-8'))
-            suppression = champ == 'confirmation'
-            champs = {'id', champ, 'version'} if suppression else {'id', champ}
-            if (not isinstance(donnees, dict) or donnees.keys() != champs
-                    or not isinstance(donnees['id'], str) or type(donnees[champ]) is not bool
-                    or (suppression and (not donnees[champ] or not isinstance(donnees['version'], str)
-                                         or not re.fullmatch(r'[0-9a-f]{64}', donnees['version'])))):
+            if not isinstance(donnees, dict):
                 raise ValueError
         except (ValueError, RecursionError, TimeoutError):
-            self.erreur_tri(400, 'Action invalide, confirmation ou version manquante.')
+            self.erreur_tri(400, message_invalide)
+            return
+        return donnees
+
+    def creer_avatar(self, nom):
+        from outils.avatar.creations import ErreurCreation
+        from outils.avatar.questionnaire import ErreurAvatar
+
+        if not self.authentifie():
+            self.erreur_tri(401, 'La session a expiré. Reconnectez-vous à la galerie.')
+            return
+        donnees = self.lire_action(2048, 'La consigne doit être envoyée au format JSON.')
+        if donnees is None:
+            return
+        if donnees.keys() != {'consigne'}:
+            self.erreur_tri(400, 'Envoyez uniquement une consigne.')
+            return
+        try:
+            resultat = self.server.avatars.creations.demander(nom, donnees['consigne'])
+        except ErreurCreation as erreur:
+            self.erreur_tri(erreur.statut, str(erreur))
+        except (OSError, ValueError, ErreurAvatar):
+            self.erreur_tri(503, 'Les créations sont momentanément indisponibles.')
+        else:
+            self.repondre_json(202, resultat)
+
+    def trier(self, champ):
+        if not self.authentifie():
+            self.refuser()
+            return
+        message = 'Action invalide, confirmation ou version manquante.'
+        donnees = self.lire_action(1024, message)
+        if donnees is None:
+            return
+        suppression = champ == 'confirmation'
+        champs = {'id', champ, 'version'} if suppression else {'id', champ}
+        if (donnees.keys() != champs or not isinstance(donnees['id'], str)
+                or type(donnees[champ]) is not bool
+                or (suppression and (not donnees[champ] or not isinstance(donnees['version'], str)
+                                     or not re.fullmatch(r'[0-9a-f]{64}', donnees['version'])))):
+            self.erreur_tri(400, message)
             return
         try:
             self.server.tri.modifier(self.server.inventaire, donnees['id'], champ, donnees[champ],
@@ -891,7 +932,7 @@ class RequeteGalerie(BaseHTTPRequestHandler):
                 self.erreur_tri(500, 'Impossible de lire les médias gardés.')
             else:
                 self.repondre_json(200, medias)
-        elif chemin in ROUTES_TRI:
+        elif chemin in ROUTES_TRI or ROUTE_CREATION.fullmatch(chemin):
             self.repondre(405, entetes=[('Allow', 'POST')])
         elif route_clip(chemin):
             self.servir_clip(chemin)

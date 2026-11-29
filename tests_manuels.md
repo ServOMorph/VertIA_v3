@@ -234,3 +234,8 @@ Gate atteint le 2026-11-20 (21/24 zones IoU >= 0,5, JSON 6/6, `benchmarks/retouc
 3. Onglet « Trésors » : ouvrir un coffre, voir une image en plein écran, écouter une musique.
 4. Onglet « Cinéma » : lancer l’avant-première puis, après livraison, le clip final.
 5. Au retour au PC : `python run_galerie.py --nouvelle-cle`, relancer la galerie, ouvrir le nouveau lien.
+
+## Créations avec l’avatar (galerie, 2026-11-29)
+1. Sur le téléphone, page Avatar, onglet « Créations » : décrire une scène, « Générer » ; l’état passe à « En cours » puis « Livrée » après environ 15 minutes.
+2. Ouvrir l’image en grand : vérifier la ressemblance avec l’avatar et le respect de la scène (si le français est mal compris, réessayer en anglais).
+3. Après la livraison, vérifier que l’entraînement local a repris (`python _orchestration/vram_lock.py status`).
