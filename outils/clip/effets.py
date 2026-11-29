@@ -13,6 +13,8 @@ from .projet import ErreurClip, ecrire_json
 EFFETS = '11_effets/effets.json'
 REGISTRE = ('particules', 'halo', 'pulsation', 'balayage', 'grain', 'vignettage')
 DEFAUTS = {'grain': 0.18, 'vignettage': 0.28}
+# Zoom fixe propre à un plan (jusqu'à 25 %), pour écarter un défaut de bord d'une vidéo.
+RECADRAGE = 'recadrage'
 
 
 def liste_effets(valeurs):
@@ -20,7 +22,7 @@ def liste_effets(valeurs):
     noms = set()
     for effet in effets:
         nom = effet['nom']
-        if nom not in REGISTRE:
+        if nom != RECADRAGE and nom not in REGISTRE:
             raise ErreurClip(f'Effet inconnu « {nom} ».')
         if nom in noms:
             raise ErreurClip(f'Effet « {nom} » répété dans la même liste.')
@@ -97,6 +99,10 @@ class Effets:
         self.vignette = np.clip((x*x + y*y - 0.15) / 1.85, 0, 1) ** 1.5
         self.oblique = x + 0.55 * y
         self.lueur = Image.new('RGB', self.reduit, (255, 218, 167))
+
+    def recadrer(self, image, plan):
+        intensite = self.plans[plan].get(RECADRAGE, 0)
+        return zoomer(image, 1 + 0.25 * intensite) if intensite else image
 
     def energie(self, t):
         valeurs = self.analyse.get('valeurs')

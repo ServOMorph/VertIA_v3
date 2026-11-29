@@ -62,6 +62,7 @@ Le fichier fourni à `effets` remplace les effets des plans et accepte des
 listes d’objets `{"nom":"halo","intensite":0.5}` sous `plans` (clés « 1 », « 2 »…)
 et `global`. Noms disponibles : particules, halo, pulsation, balayage, grain
 et vignettage. Régler à zéro un effet global pour le désactiver.
+L’effet « recadrage » (par plan, 0 à 1) applique un zoom fixe jusqu’à 25 % pour écarter un défaut de bord.
 `12_titrage/titrage.json` contient `titre`, `sous_titre`, `titre_debut`,
 `titre_fin`, `credits` (1 à 12 lignes) et `credits_debut`, en secondes.
 `VERTIA_CLIP_POLICES` remplace le dossier contenant CormorantGaramond.ttf et Inter.ttf.

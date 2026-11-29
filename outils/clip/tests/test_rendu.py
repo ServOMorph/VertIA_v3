@@ -255,3 +255,13 @@ def test_mesure_1080p(espace):
     duree, rendu = rapport['duree_morceau_s'], rapport['rendu_s']
     print(f'Rendu 1080p avec six effets : {duree:.2f} s en {rendu:.2f} s '
           f'({rapport["images"] / rendu:.1f} i/s, extrapolation à 30 s : {30 * rendu / duree:.1f} s).')
+
+
+def test_recadrage_zoome_un_seul_plan():
+    from outils.clip.effets import preparer_effets
+
+    plans = [{'n': 1, 'effets': [{'nom': 'recadrage', 'intensite': 1.0}]}, {'n': 2, 'effets': []}]
+    effets = Effets(preparer_effets(plans), ANALYSE_TEST, ['#ffffff', '#000000'], TAILLE, 1)
+    image = Image.effect_noise(TAILLE, 40).convert('RGB')
+    assert effets.recadrer(image, 1).tobytes() != image.tobytes()
+    assert effets.recadrer(image, 2) is image

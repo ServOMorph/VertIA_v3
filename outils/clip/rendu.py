@@ -193,10 +193,14 @@ class Composition:
         j = self.j
         plan = self.plans[j]
         image = self.lire(j, t)
+        if effets:
+            image = effets.recadrer(image, plan['n'])
         demi = recouvrement(plan['sortie'])
         if demi and t >= plan['fin'] - demi:
             p = douceur((t - plan['fin'] + demi) / (2 * demi))
             entrante = self.lire(j + 1, t)
+            if effets:
+                entrante = effets.recadrer(entrante, self.plans[j + 1]['n'])
             image = transition(image, entrante, plan['sortie']['type'], p)
         if effets:
             a, b, p = self.melange_effets(j, t)
